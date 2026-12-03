@@ -1,13 +1,13 @@
 # LernApp – WiSe 2026/27
 
-Pokémon-artige Lernspiele für meine Kurse, mit einem Startmenü im Stil einer Spielkonsole.
+Lernspiele für meine Kurse, jedes nach dem Spielprinzip eines anderen Konsolen-Klassikers (eigene Figuren und Grafiken), mit einem Startmenü im Stil einer Spielkonsole.
 
-| Kurs | Ordner | Gebiete | Lektionen | Fragen |
-|---|---|---|---|---|
-| Einführung in Maschinelles Lernen (EMLmon) | `courses/eml` | 11 + Code-Werkstatt (Übung 2–7) | 35 | 197 |
-| Grundlagen von Datenbanken (DBmon) | `courses/gdb` | 10 | 41 | 222 |
-| Stochastik 2 (Stochmon) | `courses/sto2` | 4 | 14 | 70 |
-| Einführung in die BWL (BWLmon) | `courses/ebwl` | 2 (weitere folgen mit neuen Folien) | 14 | 89 |
+| Kurs | Spielprinzip | Ordner | Gebiete | Lektionen | Fragen |
+|---|---|---|---|---|---|
+| Einführung in Maschinelles Lernen (EMLmon) | Monster-RPG | `courses/eml` | 11 + Code-Werkstatt (Übung 2–7) | 35 | 197 |
+| Grundlagen von Datenbanken (DBmon) | Dungeon-Abenteuer | `courses/gdb` | 10 | 41 | 222 |
+| Stochastik 2 (Stochmon) | Jump'n'Run | `courses/sto2` | 4 | 14 | 70 |
+| Einführung in die BWL (BWLmon) | Kart-Rennen | `courses/ebwl` | 2 (weitere folgen mit neuen Folien) | 14 | 89 |
 
 ## Starten
 
@@ -34,7 +34,8 @@ Im Startmenü „Ordner prüfen“ wählen und den Ordner `WiSe2627` angeben. Di
 ```
 index.html              Menü + Spielgerät (CSS, HTML)
 engine/menu.js          Startmenü, Kurs laden, Ordner prüfen
-engine/game.js          Spiel-Engine für alle Kurse
+engine/core.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
+engine/mode-*.js        Spielwelten: rpg, zelda (Dungeon), mario (Jump'n'Run), kart (Rennen); Kurs wählt per mode in registry.js
 engine/content.js       Bausteine für Kursinhalte: lesson(), les(), mc(), num(), gen()
 courses/registry.js     Kursliste, Klausurtermine, bekannte Quelldateien
 courses/<kurs>/         course.js (Metadaten, Gebiete, Monster) + data*.js (Lektionen, Fragen)

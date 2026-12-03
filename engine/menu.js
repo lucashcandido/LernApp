@@ -13,7 +13,7 @@ async function start(c){
  LS.set("lernapp-last",c.id);
  history.replaceState(null,"","#"+c.id);
  q("menu").hidden=true;q("game").hidden=false;
- try{for(const s of c.scripts)await load(s);await load("engine/game.js");}
+ try{for(const s of c.scripts)await load(s);await load("engine/core.js");await load("engine/mode-"+(c.mode||"rpg")+".js");}
  catch(e){q("game").hidden=true;q("menu").hidden=false;alert(e.message);}
 }
 window.backToMenu=()=>{history.replaceState(null,"",location.pathname+location.search);location.reload();};
@@ -55,7 +55,7 @@ function render(){
  const c=COURSES[sel],s=sum[c.id],e=nextExam(c),n=(scan.new[c.id]||[]).length;
  const rf=s?s.reife:0;
  q("info").innerHTML=`<h2>${esc(c.title)}</h2>
- <div class="irow"><span>${e?`${esc(e.l)}: <b>${new Date(e.d+"T09:00:00").toLocaleDateString("de-DE")}</b> · noch <b>${days(e.d)}</b> Tage`:esc(c.examNote||"Klausurtermin noch nicht bekannt")}</span><span>${c.chapters} Gebiete</span></div>
+ <div class="irow"><span>${e?`${esc(e.l)}: <b>${new Date(e.d+"T09:00:00").toLocaleDateString("de-DE")}</b> · noch <b>${days(e.d)}</b> Tage`:esc(c.examNote||"Klausurtermin noch nicht bekannt")}</span><span>${esc(c.genre||"")} · ${c.chapters} Kapitel</span></div>
  <div class="reife"><div class="rl"><span>Klausurreife</span><b>${rf} %${s&&s.ready?" ✓ klausurreif":""}</b></div><div class="rbar"><i style="width:${rf}%"></i></div></div>
  <div class="irow dim2">${s?`Orden ${s.badges}/${s.nb} · Lektionen ${s.les}/${s.nles} · Fragen gemeistert ${s.mastered}/${s.total}${s.passed?" · Klausur-Simulation bestanden":""}`:"Noch nicht gespielt"}${n?` · <b class="nw">${n} neue Datei${n>1?"en":""} im Ordner</b>`:""}</div>`;
 }

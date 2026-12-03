@@ -178,6 +178,32 @@ table.t th,table.t td{border:2px solid #c9c1ad;padding:5px 8px;text-align:left;m
 .cand{margin:10px 0 4px;padding:10px 12px;border:3px dashed var(--ink);border-radius:8px;background:#fff;font-weight:700}.tfq{font-size:15px;color:var(--muted);font-weight:700;margin-top:6px}
 .tw{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:8px 0}.tw table.t{width:auto;display:table;margin:0}.qtext table.t{font-size:15px;font-weight:600}.qtext table.t th[colspan]{text-align:center;background:#e2dcc6}
 .case.on{transform:scale(1.1)}
+
+/* ===== Spielmodi ===== */
+.hero{position:absolute;left:8%;bottom:4%;width:22%;aspect-ratio:1}.hero canvas{width:100%;height:100%;image-rendering:pixelated}
+.arena.dg{background:radial-gradient(ellipse at 50% 70%,#4a4658,#1d1a26 75%)}
+.arena.dg::before{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:repeating-linear-gradient(90deg,#3a3646 0 32px,#34303f 32px 64px)}
+.torch{position:absolute;top:30%;width:14px;height:34px;background:#6b4423;border-radius:3px}.torch::after{content:"";position:absolute;left:-5px;top:-18px;width:24px;height:24px;border-radius:50% 50% 45% 45%;background:radial-gradient(#ffe08a,#f2a33a 60%,transparent 70%);animation:flick .5s infinite alternate}
+.torch.l{left:46%}.torch.r{right:3%}
+@keyframes flick{to{transform:scale(1.15) translateY(-2px)}}
+.arena.sky{background:linear-gradient(#5cb4f0,#a8dcf8 70%)}
+.arena.sky .ground{position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(#5fb04a 0 18%,#c0743c 18%);background-size:100% 100%}
+.qblock{position:absolute;left:12%;top:10%;width:46px;height:46px;background:#f2b630;border:3px solid #7a4a14;border-radius:4px;display:grid;place-items:center;font:400 20px "Press Start 2P",monospace;color:#7a4a14}
+.qblock.bump{animation:bump .3s}@keyframes bump{50%{transform:translateY(-12px)}}
+.hero.jump{animation:jumpy .4s}@keyframes jumpy{50%{transform:translateY(-38%)}}
+.arena.sky .mon.e,.arena.dg .mon.e{top:6%}
+.arena.race{background:#5aa8f0}.arena.race #rc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.arena.race .rival{position:absolute;right:3%;top:30%;width:18%;aspect-ratio:1}.arena.race .rival canvas{width:100%;height:100%}
+.arena.race .info.e{top:auto;bottom:6%;left:3%}
+body.mode-zelda .shell{border-radius:14px;background:linear-gradient(160deg,#c9a640,#9a7a24 45%,#5e4a12)}
+body.mode-zelda .top h1{color:#fff8d6;text-shadow:2px 2px 0 #5e4a12}
+body.mode-mario .shell{border-radius:30px;background:linear-gradient(160deg,#d6d3dc,#b9b5c3 45%,#8e8a99)}
+body.mode-mario .top h1,body.mode-mario #lvl{color:#3a2a5a;text-shadow:none}
+body.mode-mario .round{background:#7a3fb0;box-shadow:0 4px 0 #4a2470}body.mode-mario #bB{background:#2fae94;box-shadow:0 4px 0 #1a6e5e}
+body.mode-mario .help{color:#3a2a5a}body.mode-mario .pill{background:#8e8a99}
+body.mode-kart .shell{border-radius:40px 40px 70px 70px;background:linear-gradient(160deg,#4a4d57,#2c2e35 50%,#18191d)}
+body.mode-kart .round{background:#2f8f5b;box-shadow:0 4px 0 #1b5c39}body.mode-kart #bB{background:#e8b04a;box-shadow:0 4px 0 #8a5a12}
+body.mode-kart .help{color:#cfd3dd}
 </style>
 </head>
 <body>
