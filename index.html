@@ -27,6 +27,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 .screen{background:#2a2a30;border-radius:10px 10px 30px 10px;padding:12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
 .world{position:relative;border-radius:4px;overflow:hidden;background:#78c850}
 #cv{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.pop{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:400 12px "Press Start 2P",monospace;color:#f2c230;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;pointer-events:none;z-index:5;animation:popup 1.2s ease-out forwards;white-space:nowrap}
+.pop.combo{color:#7cf0ff;font-size:14px;top:24%}.pop.bad{color:#ff8a8a}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,-4px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#1b1c1f;color:#fff;border:3px solid #f2c230;border-radius:10px;padding:10px 16px;font-size:15px;line-height:1.45;z-index:20;transition:transform .35s cubic-bezier(.2,1.4,.5,1);max-width:min(92vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{transform:translate(-50%,0)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:2px dashed #c9c1ad}
+.sw{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:4px;vertical-align:-2px;margin-right:6px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ach{border:2px solid #c9c1ad;border-radius:8px;padding:8px 10px;opacity:.55;line-height:1.35}.ach.on{opacity:1;border-color:var(--ink);background:#fff4c9}.ach span{display:block;font-size:13px;color:var(--muted)}
+.coinw{color:#a87a10;font-weight:800;white-space:nowrap}
+#lvl .cn{margin-left:8px}
 #banner{position:absolute;top:8px;left:8px;background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:6px 10px;font:400 10px/1.5 "Press Start 2P",monospace;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80%}
 #banner.show{opacity:1}
 .dialog{position:absolute;left:6px;right:6px;bottom:6px;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 14px 12px;box-shadow:0 0 0 3px var(--paper);font-size:16px;line-height:1.45;cursor:pointer;max-height:70%;overflow:auto}

@@ -13,7 +13,7 @@ async function start(c){
  LS.set("lernapp-last",c.id);
  history.replaceState(null,"","#"+c.id);
  q("menu").hidden=true;q("game").hidden=false;
- try{for(const s of c.scripts)await load(s);await load("engine/core.js");await load("engine/mode-"+(c.mode||"rpg")+".js");}
+ try{for(const s of c.scripts)await load(s);await load("engine/core.js");await load("engine/fun.js");await load("engine/mode-"+(c.mode||"rpg")+".js");}
  catch(e){q("game").hidden=true;q("menu").hidden=false;alert(e.message);}
 }
 window.backToMenu=()=>{history.replaceState(null,"",location.pathname+location.search);location.reload();};

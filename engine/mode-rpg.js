@@ -19,6 +19,7 @@ for(let z=0;z<NZ;z++){
   rect(3,10,6,11,"w");
   npcs.push({x:9,y:6,kind:"prof",shirt:"#f4f1ea",cap:"#7a7f87"});
   npcs.push({x:12,y:9,kind:"rep",shirt:"#8c96a3",cap:"#2f3c99"});
+  npcs.push({x:16,y:9,kind:"blitz",shirt:"#f2c230",cap:"#b8541b"});
   map[8][19]="s";signs["19,8"]=`→ Route 1: ${CH[1].zone}. Hier beginnt der Stoff.`;
   map[8][4]="s";signs["4,8"]=CO.townSign||CO.town;
  }else if(z<=NCH){
@@ -81,7 +82,7 @@ function draw(tm){
  for(let y=y1;y<=y1+VH&&y<MH;y++)for(let x=x1;x<=x1+VW&&x<MW;x++){const t=map[y][x];if(t!=="B"&&t!=="D")tile(t,x*T-ox,y*T-oy,x,y,tm);else R(x*T-ox,y*T-oy,T,T,"#78c850");}
  buildings.forEach(b=>{if((b.x+b.w)*T>ox&&b.x*T<ox+VW*T)drawB(b,ox,oy);});
  npcs.forEach(n=>{if(n.x*T>ox-T&&n.x*T<ox+VW*T)person(n.x*T-ox,n.y*T-oy,"d",n.shirt,n.cap,0);});
- person(Math.round(px*T-ox),Math.round(py*T-oy),P.dir,"#2f6bd6","#d23b33",P.mv&&P.t>.3&&P.t<.8?P.step:0);
+ person(Math.round(px*T-ox),Math.round(py*T-oy),P.dir,heroCol("#2f6bd6"),"#d23b33",P.mv&&P.t>.3&&P.t<.8?P.step:0);
  if(map[Math.round(py)][Math.round(px)]==="t"&&!P.mv){const X=Math.round(px*T-ox),Y=Math.round(py*T-oy);for(let i=0;i<4;i++){R(X+1+i*4,Y+11,1,5,"#2f6e22");R(X+2+i*4,Y+10,1,6,"#3d8a2a");}}
 }
 const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
@@ -91,7 +92,7 @@ function onStep(){
  if(z!==lastZ){lastZ=z;banner(zName(z));if(enterChapter(z)){held.length=0;return;}}
  save();
  if(grace>0){grace--;return;}
- if(map[P.y][P.x]==="t"&&z>=1&&z<=NCH&&Math.random()<.16){held.length=0;practice(z);}
+ if(map[P.y][P.x]==="t"&&z>=1&&z<=NCH){const r_=Math.random();if(r_<.16){held.length=0;practice(z);}else if(r_<.2){coins(1);}}
 }
 return {id:"rpg",
  W:{},
@@ -103,7 +104,7 @@ return {id:"rpg",
  reset(){P.x=8;P.y=7;P.dir="d";S.spawn=[8,8];},
  stop(){held.length=0;},
  A(){const [dx,dy]=DIRS[P.dir],fx=P.x+dx,fy=P.y+dy;if(fy<0||fy>=MH)return;
-  const n=npcAt(fx,fy);if(n){if(n.kind==="prof")return atProf();if(n.kind==="rep")return review();return atTutor(n.ch);}
+  const n=npcAt(fx,fy);if(n){if(n.kind==="prof")return atProf();if(n.kind==="rep")return review();if(n.kind==="blitz")return blitz();return atTutor(n.ch);}
   const t=map[fy][fx];
   if(t==="D"){const b=buildings.find(b=>b.dx===fx&&b.dy===fy);if(!b)return;if(b.kind==="code")return atCode(b.ch);if(b.kind==="heal")return atHeal();if(b.kind==="home")return atHome();if(b.kind==="gym")return atGym(b.ch);if(b.kind==="final")return atFinal();}
   if(t==="s")return say(esc(signs[fx+","+fy]||""));

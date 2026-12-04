@@ -93,7 +93,7 @@ function drawMon(c,m,flip){
 function hud(){
  $("badges").innerHTML=CH.slice(1).map(c=>`<span class="bdg${S.badges.includes(c.n)?" on":""}" style="${S.badges.includes(c.n)?"background:"+c.mon.col:""}" title="${esc(W.badge||"Orden")} ${c.n}: ${esc(c.t)}">${c.n}</span>`).join("");
  const tot=QS.filter(isM).length,r=reife();
- $("lvl").innerHTML=`<span>${esc(STARTER.name)} Lv ${lvl()}</span><span>${esc(W.hpName||"KP")} ${Math.max(0,S.hp)}/100</span><span>Gemeistert ${tot}/${QS.length}</span><span>Klausurreife ${r.pct} %${r.ready?" ✓":""}</span>`;
+ $("lvl").innerHTML=`<span>${esc(STARTER.name)} Lv ${lvl()}</span><span>${esc(W.hpName||"KP")} ${Math.max(0,S.hp)}/100</span><span>Gemeistert ${tot}/${QS.length}</span><span>Klausurreife ${r.pct} %${r.ready?" ✓":""}</span><span>🪙 ${S.coins||0}</span>${S.days&&S.days.streak>1?`<span>🔥 ${S.days.streak}</span>`:""}`;
 }
 
 // ===== Dialog & Banner =====
@@ -225,7 +225,7 @@ function startB(cfg){
  MODE.bStart(B);
  $("en").textContent=B.title;$("el").textContent=B.sub||("Lv "+B.lv);$("pn").textContent=STARTER.name;bars();
  qb(`<p class="qtext">${B.intro}</p><div class="acts"><button class="btn pri" id="go">${B.kind==="final"?"Klausur starten":esc(W.go)}</button>${B.kind==="wild"?`<button class="btn" id="run">${esc(W.run)}</button>`:""}</div>`);
- $("go").onclick=nextQ;if($("run"))$("run").onclick=()=>endB();$("go").focus();
+ $("go").onclick=nextQ;B.combo=0;if($("run"))$("run").onclick=()=>endB();$("go").focus();
 }
 function bars(){
  const e=Math.max(0,B.ehp/B.hits*100),p=Math.max(0,S.hp);
@@ -271,13 +271,14 @@ function record(q,ok){
 function answer(ok,btn,given,extra){
  if(B.lock)return;B.lock=true;const q=B.cur;
  record(q,ok);
+ if(B.kind==="blitz"){document.querySelectorAll(".opts .btn").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right");});if(btn&&!ok)btn.classList.add("wrong");save();return blitzAnswer(ok,q);}
  document.querySelectorAll(".opts .btn").forEach(b=>b.disabled=true);if($("ni"))$("ni").disabled=true;if($("oi"))$("oi").disabled=true;
  if(B.kind==="final"){
   B.ans.push({q,ok,given,extra});B.ehp--;if(btn)btn.classList.add("picked");MODE.bHit&&MODE.bHit("step",B);
   $("fb").innerHTML=`<div class="acts"><button class="btn pri" id="nx">${B.ans.length<B.list.length?"Nächste Frage":"Klausur abgeben"}</button></div>`;
   $("nx").onclick=resolve;$("nx").focus();bars();save();return;
  }
- if(ok){B.ehp--;MODE.bHit("foe",B);}else{B.err++;S.hp-=B.dmg;MODE.bHit("hero",B);}
+ if(ok){B.ehp--;MODE.bHit("foe",B);sfx("ok");funCorrect(q);}else{B.err++;S.hp-=B.dmg;MODE.bHit("hero",B);sfx("bad");funWrong();}
  document.querySelectorAll(".opts .btn").forEach(b=>{if(+b.dataset.i===q.a)b.classList.add("right");});
  if(btn&&!ok)btn.classList.add("wrong");
  const right=rightTxt(q),s=S.st[q.id];
@@ -299,10 +300,11 @@ function win(){
  if(k==="gym"){const first=!S.badges.includes(B.ch);if(first)S.badges.push(B.ch);S.hp=100;
   txt=first?`${esc(CH[B.ch].leader)}: „Stark!“ Du erhältst ${esc(W.badgeOne)} <b>${B.ch}: ${esc(CH[B.ch].t)}</b>. ${esc(W.unlockTxt)}${S.badges.length===NCH?` Alle ${NCH} ${esc(W.badges)} – die Klausur-Simulation wartet!`:""}`:"Revanche gewonnen. Sitzt weiterhin!";}
  if(k==="review")txt="Wiederholung geschafft! Jede Frage braucht weiterhin zwei richtige Antworten in Folge.";
- MODE.bWin&&MODE.bWin(B);
+ MODE.bWin&&MODE.bWin(B);sfx("win");
+ const bonus=k==="gym"?40:k==="review"?10:(B.mon&&B.mon.shiny?20:5);S.coins+=bonus;txt+=` <span class="coinw">+${bonus} 🪙</span>`;checkAch();
  save();qb(`<p class="qtext">${txt}</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);$("ok").onclick=()=>endB("win");$("ok").focus();
 }
-function lose(){
+function lose(){sfx("lose");
  if(B.kind==="gym"){S.hp=100;save();
   qb(`<p class="qtext">${esc(CH[B.ch].leader)}: „Zwei Fehler – das reicht heute nicht.“ Die falschen Fragen sind wieder offen. Übe sie und komm zurück, sobald wieder alles sitzt.</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);
   $("ok").onclick=()=>endB("lose");$("ok").focus();return;}
@@ -314,8 +316,8 @@ function endB(res){const kind=B&&B.kind,ch=B&&B.ch;B=null;$("battle").hidden=tru
  if(z>=1&&z<=NCH&&readyNext(z)&&lastL(z)){const nx=nextL(z);say(`${esc(W.tutor)} ruft: „Alle Fragen zu Lektion ${lastL(z).id} sitzen! Hier kommt <b>Lektion ${nx.id}: ${esc(nx.title)}</b>.“`,null,[["Lektion starten",()=>teach(nx.id)],["Später",null]]);}
  else if(z>=1&&z<=NCH&&!nextL(z)&&mastery(z)[0]===mastery(z)[1]&&!S.badges.includes(z)){const cx_=codeFor(z);say(cx_&&!exDone(cx_.id)?`Alle ${mastery(z)[1]} Fragen zu ${esc(CH[z].t)} sitzen! Jetzt fehlt nur noch die Code-Werkstatt (${esc(cx_.title)}).`:`Alle ${mastery(z)[1]} Fragen zu ${esc(CH[z].t)} sitzen. ${esc(W.gymOf(CH[z]))} ist offen!`);}}
 function wild(ch,foe){
- const c=CH[ch];
- startB({kind:"wild",ch,mon:foe||c.mon,title:(foe||c.mon).name,lv:2+ch*4+Math.floor(Math.random()*3),hits:3,dmg:20,intro:W.wildIntro(c),
+ const c=CH[ch];const mon=foe||foeVariant(c);if(mon.shiny){S.shinies++;setTimeout(()=>{sfx("shiny");pop("✨ selten! ✨","combo");},400);}
+ startB({kind:"wild",ch,mon,shiny:!!mon.shiny,title:mon.name,lv:2+ch*4+Math.floor(Math.random()*3),hits:3,dmg:20,intro:mon.shiny?`Ein <b>goldenes</b> ${esc(c.mon.name)} erscheint! Es bringt doppelte Münzen.`:W.wildIntro(Object.assign({},c,{mon})),
   pick:b=>{const old=QS.filter(q=>q.ch<ch&&S.st[q.id]&&(S.st[q.id].r<2||isDue(q)));if(old.length&&Math.random()<.25)return pickW(old,b.asked);return pickW(lq(ch),b.asked);}});
 }
 function gym(ch){const c=CH[ch];startB({kind:"gym",ch,mon:Object.assign({},c.mon),title:W.gymTitle(c),lv:6+ch*5,hits:8,dmg:0,maxErr:1,intro:W.gymIntro(c)+" <b>8 Treffer, höchstens 1 Fehler.</b>",pick:b=>pickW(chQ(ch),b.asked)});}

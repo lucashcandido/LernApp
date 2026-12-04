@@ -25,6 +25,22 @@ Der Spielstand liegt im `localStorage` des Browsers (pro Kurs `lernapp-<kurs>-v1
 5. Gemeistertes wird nach 3, 7, 14 und 30 Tagen wieder **fällig** (Repetitorin im Startdorf).
 6. **Klausurreife** = 60 % Anteil frisch gemeisterter Fragen + 40 % bestes Simulationsergebnis der letzten 14 Tage. „Klausurreif ✓“ = Simulation bestanden und ≥ 90 % frisch gemeistert.
 
+## Spielspaß (ändert nichts an den Bestehensregeln)
+- **Sound**: kleine Chiptune-Effekte, im Beutel abschaltbar.
+- **Münzen und Combos**: Jede richtige Antwort bringt Münzen. Ab drei richtigen Antworten in Folge gibt es eine Combo mit Bonus.
+- **Seltene goldene Gegner**: Etwa jeder zwölfte Gegner ist golden und bringt doppelte Münzen. Gegner kommen außerdem in Varianten.
+- **Tagesaufgabe und Tagesserie**: Jeden Tag gibt es ein neues Ziel, das 50 Münzen bringt.
+- **16 Erfolge.**
+- **Beutel** (Knopf am Gerät): Hier gibt es den Laden mit Heiltrank und Farben für die Spielfigur. Lernabkürzungen gibt es dort nicht.
+- **Blitzrunde**: 60 Sekunden Fragen aus bereits gelernten Lektionen. Jede falsche Antwort kostet 5 Sekunden.
+
+| Modus | Blitzrunde | Extras |
+|---|---|---|
+| RPG | Blitz-Trainerin in der Stadt | Münzfunde im hohen Gras |
+| Dungeon | goldene Statue in der Stadt | Krüge zerschlagen (Münzen, Herzen); in jedem Dungeon eine Truhe, die sich täglich füllt |
+| Jump'n'Run | ↓ auf der goldenen Röhre | Münzen in der Luft; ?-Blöcke und Draufspringen geben Münzen |
+| Kart | Zeitrennen in der Garage | Item-Boxen bei jeder dritten richtigen Antwort in Folge (Turbo, Schild, Blitz); Rundenanzeige |
+
 ## Fragetypen
 
 * **Auswahl** (Multiple Choice, teils als Wahr/Falsch-Prüfung einer einzelnen Antwort)
@@ -41,7 +57,7 @@ Im Startmenü „Ordner prüfen“ wählen und den Ordner `WiSe2627` angeben. Di
 ```
 index.html              Menü + Spielgerät (CSS, HTML)
 engine/menu.js          Startmenü, Kurs laden, Ordner prüfen
-engine/core.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
+engine/core.js, engine/fun.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
 engine/mode-*.js        Spielwelten: rpg, zelda (Dungeon), mario (Jump'n'Run), kart (Rennen); Kurs wählt per mode in registry.js
 engine/content.js       Bausteine für Kursinhalte: lesson(), les(), mc(), num(), gen()
 courses/registry.js     Kursliste, Klausurtermine, bekannte Quelldateien
