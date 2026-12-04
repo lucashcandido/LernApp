@@ -25,6 +25,13 @@ Der Spielstand liegt im `localStorage` des Browsers (pro Kurs `lernapp-<kurs>-v1
 5. Gemeistertes wird nach 3, 7, 14 und 30 Tagen wieder **fällig** (Repetitorin im Startdorf).
 6. **Klausurreife** = 60 % Anteil frisch gemeisterter Fragen + 40 % bestes Simulationsergebnis der letzten 14 Tage. „Klausurreif ✓“ = Simulation bestanden und ≥ 90 % frisch gemeistert.
 
+## Fragetypen
+
+* **Auswahl** (Multiple Choice, teils als Wahr/Falsch-Prüfung einer einzelnen Antwort)
+* **Zahl** (Rechenaufgaben, oft mit Zufallszahlen)
+* **Eingabe** (`eingabe(...)` in `courses/<kurs>/extra.js`): kurzer Begriff, wird sofort geprüft
+* **Freitext** (`frei(...)`): Erklärungen, Herleitungen, SQL. In der Artifact-Version auf claude.ai bewertet **Claude** die Antwort anhand der Kernpunkte (alle müssen erfüllt sein). Auf GitHub Pages oder lokal gibt es keinen Zugang zu Claude – dann hakst du die Kernpunkte selbst ab. In der Klausur-Simulation kommen Freitextfragen nur vor, wenn Claude bewerten kann.
+
 ## Ordner prüfen
 
 Im Startmenü „Ordner prüfen“ wählen und den Ordner `WiSe2627` angeben. Die App vergleicht die Dateien mit der Liste `known` in `courses/registry.js` und erzeugt einen fertigen Auftrag für Claude. Claude liest die neuen Dateien, ergänzt Lektionen und Fragen und pusht hierher.
