@@ -26,7 +26,7 @@ Der Spielstand liegt im `localStorage` des Browsers (pro Kurs `lernapp-<kurs>-v1
 6. **Klausurreife** = 60 % Anteil frisch gemeisterter Fragen + 40 % bestes Simulationsergebnis der letzten 14 Tage. „Klausurreif ✓“ = Simulation bestanden und ≥ 90 % frisch gemeistert.
 
 ## Spielspaß (ändert nichts an den Bestehensregeln)
-- **Sound**: kleine Chiptune-Effekte, im Beutel abschaltbar.
+- **Sound**: kleine Chiptune-Effekte und eine eigene 8-Bit-Hintergrundmusik pro Spiel, außerdem Kampf-, Blitzrunden- und ruhige Klausurmusik. Alles wird live per WebAudio erzeugt, es gibt keine Audiodateien. Musik und Effekte lassen sich im Beutel getrennt abschalten.
 - **Münzen und Combos**: Jede richtige Antwort bringt Münzen. Ab drei richtigen Antworten in Folge gibt es eine Combo mit Bonus.
 - **Seltene goldene Gegner**: Etwa jeder zwölfte Gegner ist golden und bringt doppelte Münzen. Gegner kommen außerdem in Varianten.
 - **Tagesaufgabe und Tagesserie**: Jeden Tag gibt es ein neues Ziel, das 50 Münzen bringt.

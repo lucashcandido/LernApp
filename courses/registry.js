@@ -1,7 +1,7 @@
 // ===== Kursliste der LernApp =====
 // known = Dateien aus dem Ordner WiSe2627, aus denen der Kurs schon gebaut ist (Dateiname reicht, Unterordner egal).
 // „Ordner prüfen“ im Startmenü meldet alles andere als neu.
-const BUILD="2026-12-04b";
+const BUILD="2026-12-04c";
 const COURSES=[
  {id:"eml",mode:"rpg",genre:"Monster-RPG",title:"Einführung in Maschinelles Lernen",short:"EML",brand:"EMLmon",sym:"ŷ",color:"#c8322b",chapters:11,
   folder:"Einführung in Maschinelles lernen",

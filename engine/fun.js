@@ -90,13 +90,81 @@ function openBag(){
  <h3 style="margin:14px 0 4px">Tagesaufgabe</h3><div class="row"><div>${esc(d.txt)}${d.done?" ✓":""}</div><div class="bar"><i style="width:${Math.min(100,d.n/d.goal*100)}%"></i></div><div class="num">${Math.min(d.n,d.goal)}/${d.goal}</div></div><p class="dim">Belohnung: 50 🪙. Jeden Tag eine neue.</p>
  <h3 style="margin:14px 0 4px">Laden</h3>${shop}${S.cos.col?`<div class="acts"><button class="btn" id="colReset">Standardfarbe</button></div>`:""}
  <h3 style="margin:14px 0 4px">Erfolge (${S.ach.length}/${ACH.length})</h3><div class="achs">${ACH.map(([id,t,dsc])=>`<div class="ach${S.ach.includes(id)?" on":""}"><b>${S.ach.includes(id)?"🏆":"🔒"} ${esc(t)}</b><span>${esc(dsc)}</span></div>`).join("")}</div>
- <div class="acts"><button class="btn" id="muteB">${S.mute?"🔇 Ton ist aus – einschalten":"🔊 Ton ausschalten"}</button></div>`);
+ <div class="acts"><button class="btn" id="musB">${S.music===false?"🎵 Musik ist aus – einschalten":"🎵 Musik ausschalten"}</button><button class="btn" id="muteB">${S.mute?"🔇 Effekte sind aus – einschalten":"🔊 Effekte ausschalten"}</button></div>`);
  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x[0]===b.dataset.buy);const [id,n,,p,col]=it;
   if(col&&S.cos.owned.includes(id)){S.cos.col=col;save();openBag();return;}
   if(S.coins<p){toast("Nicht genug Münzen – beantworte noch ein paar Fragen!");sfx("bad");return;}
   S.coins-=p;sfx("coin");if(id==="potion"){S.hp=100;hud();toast("Lebenspunkte voll!");}else{S.cos.owned.push(id);S.cos.col=col;toast(`${esc(n)} gekauft!`);}save();openBag();});
  if($("colReset"))$("colReset").onclick=()=>{S.cos.col=null;save();openBag();};
  $("muteB").onclick=()=>{S.mute=!S.mute;save();openBag();};
+ $("musB").onclick=()=>{S.music=S.music===false;save();if(S.music)musEnsure();openBag();};
 }
 // Knopf „Beutel“ ins Gerät einbauen
 (()=>{const m=document.querySelector(".pad .menu");if(m&&!$("bBag")){const b=document.createElement("button");b.className="pill";b.id="bBag";b.textContent="Beutel";b.onclick=openBag;m.insertBefore(b,$("bMenu"));}})();
+
+// ---------- 8-Bit-Hintergrundmusik (eigene Melodien, live per WebAudio erzeugt) ----------
+// Jede Spur: Tempo + drei Stimmen als 16tel-Raster. Token: Note (C5, F#3), "-" = halten, "." = Pause; Schlagzeug: k=Kick, s=Snare, h=Hi-Hat.
+const TRACKS={
+ rpg:{bpm:126,
+  lead:"C5 - E5 - G5 - - - A5 - G5 - E5 - - - F5 - - - E5 - D5 - C5 - D5 - E5 - - - C5 - E5 - G5 - - - C6 - B5 - A5 - G5 - F5 - A5 - G5 - E5 - D5 - - - C5 - - - "+
+       "E5 - - - D5 - C5 - A4 - - - C5 - D5 - E5 - - - G5 - E5 - D5 - - - . . . . F5 - - - E5 - D5 - C5 - - - A4 - C5 - D5 - - - B4 - - - C5 - - - . . . .",
+  bass:"C3 . G3 . C3 . G3 . C3 . G3 . C3 . G3 . F2 . C3 . F2 . C3 . C3 . G3 . C3 . G3 . A2 . E3 . A2 . E3 . A2 . E3 . A2 . E3 . F2 . C3 . G2 . D3 . C3 . G2 . C3 . . . "+
+       "A2 . E3 . A2 . E3 . F2 . C3 . F2 . C3 . C3 . G3 . C3 . G3 . G2 . D3 . G2 . D3 . F2 . C3 . F2 . C3 . F2 . C3 . G2 . D3 . G2 . D3 . G2 . D3 . C3 . G2 . C3 . . . ",
+  drum:"k . h . s . h . k . h . s . h h "},
+ zelda:{bpm:108,
+  lead:"D5 - - - A4 - - - D5 - E5 - F5 - G5 - A5 - - - - - - - G5 - F5 - G5 - - - F5 - - - E5 - D5 - C5 - - - D5 - E5 - F5 - - - E5 - D5 - E5 - - - - - - - "+
+       "D5 - - - A4 - - - D5 - E5 - F5 - G5 - A5 - - - C6 - - - B5 - A5 - G5 - - - A5 - - - G5 - F5 - E5 - - - F5 - G5 - A5 - - - G5 - E5 - D5 - - - - - - - ",
+  bass:"D3 - - - A2 - - - D3 - - - A2 - - - C3 - - - G2 - - - C3 - - - G2 - - - A#2 - - - F2 - - - C3 - - - G2 - - - A2 - - - E2 - - - A2 - - - A2 - - - "+
+       "D3 - - - A2 - - - D3 - - - A2 - - - F2 - - - C3 - - - F2 - - - C3 - - - A#2 - - - F2 - - - C3 - - - A2 - - - D3 - - - A2 - - - D3 - - - . - - - ",
+  drum:"k . . h s . . h k . k h s . h h "},
+ mario:{bpm:146,
+  lead:"F5 . F5 . A5 . C6 . . . A5 . C6 - - . A#5 . A5 . G5 . F5 . . . G5 . A5 - - . F5 . F5 . A5 . C6 . . . D6 . C6 - - . A#5 . G5 . A5 . A#5 . . . G5 . F5 - - . "+
+       "A5 . . A5 G5 . F5 . G5 . . G5 F5 . E5 . F5 . A5 . C6 - - - . . . . . . . . D6 . C6 . A#5 . A5 . G5 . A5 . A#5 . C6 . A5 . . . G5 . . . F5 - - - . . . . ",
+  bass:"F2 . C3 . A2 . C3 . F2 . C3 . A2 . C3 . A#2 . F3 . D3 . F3 . C3 . G3 . E3 . G3 . F2 . C3 . A2 . C3 . D3 . A3 . F3 . A3 . A#2 . F3 . C3 . G3 . C3 . G3 . F2 . C3 . F2 . . "+
+       "D3 . A3 . D3 . A3 . C3 . G3 . C3 . G3 . F2 . C3 . A2 . C3 . F2 . C3 . A2 . C3 . A#2 . F3 . A#2 . F3 . C3 . G3 . E3 . G3 . F2 . C3 . A2 . C3 . F2 . . . . ",
+  drum:"k . h k s . h . k . h k s . h h "},
+ kart:{bpm:158,
+  lead:"A4 - C5 - E5 - A5 - G5 - E5 - D5 - E5 - . . E5 - G5 - E5 - D5 - C5 - D5 - - - . . F5 - - - E5 - D5 - C5 - D5 - E5 - - - . . . . G#4 - B4 - E5 - - - D5 - C5 - B4 - "+
+       "A4 - C5 - E5 - A5 - G5 - E5 - D5 - E5 - . . E5 - G5 - A5 - B5 - C6 - B5 - - - . . A5 - - - G5 - F5 - E5 - D5 - C5 - - - B4 - - - A4 - - - - - ",
+  bass:"A2 A2 A3 A2 A2 A2 A3 A2 A2 A2 A3 A2 G2 G2 G3 G2 F2 F2 F3 F2 F2 F2 F3 F2 G2 G2 G3 G2 G2 G2 G3 G2 F2 F2 F3 F2 F2 F2 F3 F2 C3 C3 C4 C3 C3 C3 C4 C3 E2 E2 E3 E2 E2 E2 E3 E2 E2 E2 E3 E2 G#2 G#2 G#3 G#2",
+  drum:"k h s h k k s h k h s h k k s s "},
+ battle:{bpm:168,
+  lead:"E5 - B4 - E5 - G5 - F#5 - E5 - D5 - B4 - E5 - B4 - E5 - G5 - A5 - G5 - F#5 - - - C5 - G4 - C5 - E5 - D5 - C5 - B4 - G4 - A4 - B4 - C5 - D5 - B4 - - - . . . . ",
+  bass:"E2 E3 E2 E3 E2 E3 E2 E3 D2 D3 D2 D3 D2 D3 D2 D3 E2 E3 E2 E3 E2 E3 E2 E3 D2 D3 D2 D3 F#2 F#3 F#2 F#3 C2 C3 C2 C3 C2 C3 C2 C3 G2 G3 G2 G3 G2 G3 G2 G3 A2 A3 A2 A3 A2 A3 A2 A3 B2 B3 B2 B3 B2 B3 B2 B3",
+  drum:"k h s h k h s h k k s h k h s s "},
+ blitz:{bpm:192,
+  lead:"A5 . E5 . A5 . C6 . B5 . G5 . E5 . G5 . A5 . E5 . A5 . C6 . D6 . C6 . B5 - - - F5 . C5 . F5 . A5 . G5 . E5 . C5 . E5 . B4 . D5 . E5 . G#5 . A5 - - - . . . . ",
+  bass:"A2 A3 A2 A3 A2 A3 A2 A3 G2 G3 G2 G3 G2 G3 G2 G3 A2 A3 A2 A3 A2 A3 A2 A3 G2 G3 G2 G3 E2 E3 E2 E3 F2 F3 F2 F3 F2 F3 F2 F3 C2 C3 C2 C3 C2 C3 C2 C3 E2 E3 E2 E3 E2 E3 E2 E3 A2 A3 A2 A3 A2 A3 A2 A3",
+  drum:"k h s h k h s h k h s h k k s s "},
+ final:{bpm:72,
+  lead:". . . . . . . . . . . . . . . . ",
+  bass:"A2 - - - - - - - E3 - - - - - - - F2 - - - - - - - C3 - - - - - - - D3 - - - - - - - A2 - - - - - - - E2 - - - - - - - E3 - - - - - - - ",
+  drum:". . . . . . . . . . . . . . . . "}};
+const NOTE={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+const hz=n=>{const m=n.match(/^([A-G][#b]?)(\d)$/);return 440*Math.pow(2,(NOTE[m[1]]+12*(+m[2]+1)-69)/12);};
+function seq(str){const out=[];let last=null;str.trim().split(/\s+/).forEach(x=>{if(x==="-"){if(last)last.len++;out.push(null);}else if(x==="."){last=null;out.push(null);}else{last={f:hz(x),len:1};out.push(last);}});return out;}
+const PARSED={};Object.entries(TRACKS).forEach(([k,t])=>PARSED[k]={bpm:t.bpm,lead:seq(t.lead),bass:seq(t.bass),drum:t.drum.trim().split(/\s+/)});
+let mus={name:null,step:0,next:0,timer:null,master:null,noise:null};
+function musicOn(){return S.music!==false;}
+function wantedTrack(){if(!musicOn()||document.hidden)return null;if(B)return B.kind==="blitz"?"blitz":B.kind==="final"?"final":"battle";return TRACKS[MODE&&MODE.id]?MODE.id:"rpg";}
+function musEnsure(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){return false;}
+ if(!mus.master){mus.master=AC.createGain();mus.master.gain.value=.55;mus.master.connect(AC.destination);
+  const len=AC.sampleRate*.3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;mus.noise=buf;}return true;}
+function tone(type,f,t,dur,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.setValueAtTime(vol*.8,t+Math.max(.01,dur-.03));g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(mus.master);o.start(t);o.stop(t+dur+.02);}
+function drum(k,t){if(k==="k"){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(mus.master);o.start(t);o.stop(t+.15);return;}
+ const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();s.buffer=mus.noise;fl.type="highpass";fl.frequency.value=k==="h"?7000:1800;const d=k==="h"?.035:.11,v=k==="h"?.025:.05;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(mus.master);s.start(t);s.stop(t+d+.01);}
+function musTick(){const w=wantedTrack();
+ if(w!==mus.name){mus.name=w;mus.step=0;if(w&&musEnsure())mus.next=AC.currentTime+.08;}
+ if(!mus.name||!AC||AC.state!=="running")return;
+ const tr=PARSED[mus.name],st=60/tr.bpm/4;
+ while(mus.next<AC.currentTime+.2){const i=mus.step,t=mus.next;
+  const L=tr.lead[i%tr.lead.length];if(L)tone("square",L.f,t,L.len*st*.92,.032);
+  const Bn=tr.bass[i%tr.bass.length];if(Bn)tone("triangle",Bn.f,t,Bn.len*st*.85,.09);
+  const D=tr.drum[i%tr.drum.length];if(D&&D!==".")drum(D,t);
+  mus.step++;mus.next+=st;}}
+setInterval(musTick,60);
+// Browser erlauben Ton erst nach der ersten Eingabe
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{if(musicOn())musEnsure();},{passive:true}));
+document.addEventListener("visibilitychange",()=>{mus.name=null;});
