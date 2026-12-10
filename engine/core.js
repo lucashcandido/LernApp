@@ -277,7 +277,7 @@ function nextQ(){
 }
 function parse(s){s=s.trim().replace(/\s/g,"").replace(/−/g,"-").replace(/^=/,"").replace(/%$/,"");const m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+(e-?\d+)?$/.test(s)?parseFloat(s):NaN;}
 function checkNum(v,q){const tol=q.tol!=null?q.tol:Math.max(.001,Math.abs(q.ans)*.005);
- return [v.replace(",","."),v.replace(/\./g,"").replace(",",".")].some(c=>{const x=parse(c);return isFinite(x)&&Math.abs(x-q.ans)<=tol;});}
+ return [v.replace(",","."),v.replace(/\./g,"").replace(",","."),v.replace(/,/g,"")].some(c=>{const x=parse(c);return isFinite(x)&&Math.abs(x-q.ans)<=tol;});}
 function record(q,ok){
  const s=S.st[q.id]||(S.st[q.id]={c:0,w:0,r:0,t:0});
  if(ok){s.c++;s.r=(s.r||0)+1;s.t=Date.now();S.xp+=10;}else{s.w++;s.r=0;}

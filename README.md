@@ -5,6 +5,7 @@ Lernspiele für meine Kurse, jedes nach dem Spielprinzip eines anderen Konsolen-
 | Kurs | Spielprinzip | Ordner | Gebiete | Lektionen | Fragen |
 |---|---|---|---|---|---|
 | Einführung in Maschinelles Lernen (EMLmon) | Monster-RPG | `courses/eml` | 11 + Code-Werkstatt (Übung 2–7) | 35 | 197 |
+| Introduction to Computer Science (CSmon) | Monster-RPG | `courses/ics` | 8 Units (Inhalte auf Englisch) | 37 | 297 |
 | Grundlagen von Datenbanken (DBmon) | Dungeon-Abenteuer | `courses/gdb` | 10 | 41 | 222 |
 | Stochastik 2 (Stochmon) | Jump'n'Run | `courses/sto2` | 4 | 14 | 70 |
 | Einführung in die BWL (BWLmon) | Kart-Rennen | `courses/ebwl` | 2 (weitere folgen mit neuen Folien) | 14 | 89 |
@@ -35,6 +36,13 @@ Der EML-Kurs ist ein großes Monster-RPG im Stil der Taschenmonster-Klassiker de
 - **Extras:** Prüfungsturm (Serien aus fälligen Fragen), Code-Turnier, Blitzrunde und Code-Dojo.
 - **Klausur-Liga:** Top Vier und Champion sind die Klausur-Simulation in fünf Runden. Es gelten die bekannten Regeln.
 - **Code-Lektionen:** In jeder Code-Werkstatt bringt ein Code-Mentor die Werkzeuge der Programmierübung bei, also Python, numpy und scikit-learn. Dazu gibt es Code-Fragen: Ausgabe vorhersagen, Lücken füllen und Code-Puzzles (Zeilen in die richtige Reihenfolge bringen). Die bewerteten Übungsfunktionen werden dort nicht gelöst. Code-Fragen zählen nicht zur Kapitel-Meisterung und nicht zur Klausur.
+
+## ICS: Monster-Abenteuer (Englisch)
+Introduction to Computer Science (IU, DLBCSICS01) nutzt dieselbe Monster-RPG-Engine wie EML. Lektionen und Fragen sind wie die Klausur auf Englisch, Menüs und Story bleiben deutsch.
+- **Welt:** Bitburg, 8 Städte (Datahaven, Hexton, Algoria, Booleville, Neumann City, Packetport, Kernelton, Ethica), 8 Routen, Siegesstraße, Klausurplateau und Turing-Gipfel.
+- **Story:** Rivale Rico, Team Malware mit Dr. Malcode (Speicherschacht, Serverfarm, Software-Fabrik, Nordwald), drei umherziehende Fehlerwächter (Parität, Prüfsumme, CRC) und zwei Legendäre.
+- **Typen:** Daten, Binär, Algorithmus, Logik, Hardware, Netzwerk, Software, Ethik und Malware. Jede Stärke ist aus dem Stoff begründet.
+- **Inhalt:** alle 8 Units des Course Books, alle Aufgaben der Practice Exam (Multiple Choice und offene Fragen) plus Zufallsgeneratoren (Zahlensysteme, Bubble Sort, Wahrheitstabellen, Adressraum, Cluster).
 
 ## Spielspaß (ändert nichts an den Bestehensregeln)
 - **Sound**: kleine Chiptune-Effekte und eine eigene 8-Bit-Hintergrundmusik pro Spiel, außerdem Kampf-, Blitzrunden- und ruhige Klausurmusik. Alles wird live per WebAudio erzeugt, es gibt keine Audiodateien. Musik und Effekte lassen sich im Beutel getrennt abschalten.
@@ -68,8 +76,9 @@ Im Startmenü „Ordner prüfen“ wählen und den Ordner `WiSe2627` angeben. Di
 ```
 index.html              Menü + Spielgerät (CSS, HTML)
 engine/menu.js          Startmenü, Kurs laden, Ordner prüfen
-engine/core.js, engine/fun.js, engine/mode-hg.js, engine/hg-sprites.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
+engine/core.js, engine/fun.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
 engine/mode-*.js        Spielwelten: rpg, zelda (Dungeon), mario (Jump'n'Run), kart (Rennen); Kurs wählt per mode in registry.js
+engine/mode-hg.js, engine/hg-sprites.js, engine/hg-build.js   Monster-RPG (EML, ICS): Engine, Grafik, Bausteine für Städte/Routen
 engine/content.js       Bausteine für Kursinhalte: lesson(), les(), mc(), num(), gen()
 courses/registry.js     Kursliste, Klausurtermine, bekannte Quelldateien
 courses/<kurs>/         course.js (Metadaten, Gebiete, Monster) + data*.js (Lektionen, Fragen)

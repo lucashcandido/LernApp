@@ -170,7 +170,7 @@ function exec(st,next){const [k,a,b]=st;
  if(k==="choose")return say(a,null,b.map(([l,s])=>[l,()=>run(s)]));
  if(k==="rival"){const n=(map.npcs||[]).find(x=>x.rival===a);if(n&&visible(n)){const s=npcState[map.id+":"+n.id];P.dir=OPP[s.dir];return rivalBattle(n);}return next();}
  next();}
-function legendCut(next){const sps=["biasor","varianzor","rauschor"];let t0=performance.now();busyScript=true;sfx("shiny");
+function legendCut(next){const sps=HG.LEGENDS||["biasor","varianzor","rauschor"];let t0=performance.now();busyScript=true;sfx("shiny");
  anim.push(tm=>{const e=performance.now()-t0;sps.forEach((sp,i)=>{const a=Math.min(1,e/600),x=40+i*60+(e>1200?(i-1)*(e-1200)/4:0),y=40-(e>1200?(e-1200)/6:0);HGS.drawMon(cx,SP[sp],x,y,48,{alpha:a*(e>1800?Math.max(0,1-(e-1800)/500):1)});});
   if(e>2400){busyScript=false;next();return false;}return true;});
  sps.forEach(sp=>{G.roam[sp]={map:rnd(roamMaps())};seen(sp);});}
@@ -214,7 +214,7 @@ const ACT={
  shop:n=>openShop(),
  tutor:n=>{atTutor(map.ch);},
  gym:n=>atGym(map.ch),
- mama:n=>{healAll();G.lastCenter={map:"datenbach",x:5,y:8};save();
+ mama:n=>{healAll();G.lastCenter=Object.assign({},HG.START.out||{map:"datenbach",x:5,y:8});save();
   if(!G.team.length)return say(["Mama: „Guten Morgen, Schatz! Professorin Varianz hat angerufen. Sie wartet in ihrem Labor auf dich.“","„Das Labor ist das graue Gebäude rechts. Und vergiss nicht: Lernen klappt am besten in kleinen Schritten!“"]);
   say(["Mama: „Schön, dass du da bist! Ruh dich aus … So, dein Team ist wieder fit.“",`„Du hast schon ${S.badges.length} Orden! Und denk dran: Wiederholen ist keine Schwäche, sondern Methode.“`]);},
  prof:n=>profTalk(),
@@ -233,7 +233,7 @@ function giveItem(it,n){G.bag[it]=(G.bag[it]||0)+n;save();}
 function profTalk(){
  if(!G.team.length){return say([`${esc(CO.prof)}: „Da bist du ja, ${esc(CO.hero)}! Willkommen in meinem Labor.“`,"„Ich erforsche, wie Monster lernen. Stell dir vor: Sie lernen genau wie Modelle im Maschinellen Lernen – aus Beispielen.“","„In jedem Kampf stellen dir Monster Fragen zu dem, was du gelernt hast. Jede richtige Antwort ist ein Treffer. Eine Frage sitzt erst, wenn du sie <b>zweimal hintereinander</b> richtig hast.“","„Auf dem Tisch liegen drei Lernbälle. Darin wartet je ein junges Monster. Schau sie dir an und wähle eins aus!“"]);}
  if(!G.flags.gear){setFlag("gear");giveItem("lernball",5);giveItem("trank",3);
-  return say([`${esc(CO.prof)}: „Hier, nimm das: ein <b>Lerngear</b>! Damit hast du Karte, Uhr und Telefon. Du öffnest es im Start-Menü (Knopf „Start“ oder Taste Esc).“`,"„Und dazu <b>5 Lernbälle</b> und <b>3 Tränke</b>. Beim Fangen ist jeder Wackler des Balls eine Frage. Wer den Stoff kann, fängt alles!“",`„Östlich liegt Route 1. Dort wartet die Mentorin mit deiner ersten Lektion. Danach geht es durch elf Städte mit elf Arenen – eine für jedes Kapitel von <b>${esc(CO.title)}</b>.“`,"„Und ganz am Ende wartet die Klausur-Liga. Wer sie schlägt, ist klausurreif. Viel Erfolg!“"]);}
+  return say([`${esc(CO.prof)}: „Hier, nimm das: ein <b>Lerngear</b>! Damit hast du Karte, Uhr und Telefon. Du öffnest es im Start-Menü (Knopf „Start“ oder Taste Esc).“`,"„Und dazu <b>5 Lernbälle</b> und <b>3 Tränke</b>. Beim Fangen ist jeder Wackler des Balls eine Frage. Wer den Stoff kann, fängt alles!“",`„Östlich liegt Route 1. Dort wartet die Mentorin mit deiner ersten Lektion. Danach geht es durch ${NCH} Städte mit ${NCH} Arenen – eine für jedes Kapitel von <b>${esc(CO.title)}</b>.“`,"„Und ganz am Ende wartet die Klausur-Liga. Wer sie schlägt, ist klausurreif. Viel Erfolg!“"]);}
  atProf();}
 function chooseStarter(sp){const s=SP[sp];
  modal("Lernball",`<div class="hgmon"><canvas id="stc" width="96" height="96"></canvas><div><h3 style="margin:0">${s.n}</h3><p>${typeBadges(s.t)}</p><p>${esc(s.dex)}</p></div></div><div class="acts"><button class="btn pri" id="sty">${esc(s.n)} wählen</button><button class="btn" id="stn">Andere ansehen</button></div>`);
@@ -244,17 +244,17 @@ function chooseStarter(sp){const s=SP[sp];
    if(S.badges.length&&!G.flags.migr){setFlag("migr");migrate();}else profTalk();});};}
 // Spielstände aus der alten Version übernehmen
 function migrate(){const b=S.badges.length,m=lead();m.lv=Math.min(60,5+b*4);m.exp=HG.expFor(m.lv);m.hp=stat(m).hp;m.moves=SP[m.sp].learn.filter(([l])=>l<=m.lv).map(x=>x[1]).filter((v,i,a)=>a.indexOf(v)===i).slice(-4);
- ["gear"].concat(b>=2?["brunnen"]:[],b>=4?["turm","roam"]:[],b>=6?["leuchtturm"]:[],b>=7?["kraftwerk"]:[],b>=9?["spam"]:[],b>=11?["wald"]:[]).forEach(f=>G.flags[f]=1);
+ ["gear"].concat(HG.MIGRATE?HG.MIGRATE(b):[].concat(b>=2?["brunnen"]:[],b>=4?["turm","roam"]:[],b>=6?["leuchtturm"]:[],b>=7?["kraftwerk"]:[],b>=9?["spam"]:[],b>=11?["wald"]:[])).forEach(f=>G.flags[f]=1);
  if(G.flags.roam)legendCutSilent();
  for(let i=1;i<=Math.min(4,1+Math.floor(b/3));i++)G.flags["rico"+i]=1;
  giveItem("lernball",10);giveItem("trank",5);giveItem("superball",b>2?5:0);G.coins=0;
- const town=HG.TOWNS[Math.min(11,b+1)];G.towns=HG.TOWNS.slice(0,Math.min(12,b+2));
+ const town=HG.TOWNS[Math.min(NCH,b+1)];G.towns=HG.TOWNS.slice(0,Math.min(NCH+1,b+2));
  say([`${esc(CO.prof)}: „Moment – du hast ja schon <b>${b} Orden</b>! Dein Lernstand bleibt natürlich erhalten.“`,`„Ich habe dein ${esc(SP[m.sp].n)} auf Level ${m.lv} trainiert und dir Lernbälle eingepackt. Mit dem Lerngear kannst du in jede Stadt fliegen, die du schon kennst.“`,`„Ich bringe dich jetzt nach <b>${HG.MAPS[town].name}</b>.“`],()=>{const t=HG.MAPS[town];warpTo(town,2,9,"r");});}
-function legendCutSilent(){["biasor","varianzor","rauschor"].forEach(sp=>{G.roam[sp]={map:"route1"};seen(sp);});}
+function legendCutSilent(){(HG.LEGENDS||["biasor","varianzor","rauschor"]).forEach(sp=>{G.roam[sp]={map:"route1"};seen(sp);});}
 function rivalBattle(n){const k=n.rival;if(flag("rico"+k))return say("Rico: „Beim nächsten Mal gewinne ich!“");
- const lines={1:["Rico: „Na, auch schon da? Mal sehen, wer von uns zuerst lernt!“"],2:["Rico: „Du schon wieder. Hast du gehört? Hier oben sollen Fehlertiere schlafen. Bias, Varianz und Rauschen. Ich fang sie alle!“"],3:["Rico: „Ich habe gehört, du hast Team Overfit zweimal geschlagen. Pah. Mich schlägst du nicht!“"],4:["Rico: „Hier endet die Siegesstraße. Und hier endet dein Weg. Ich habe so viel wiederholt wie noch nie!“"]}[k];
- say(lines,()=>startTrainer({id:"rico"+k,cls:"Rivale",name:"Rico",look:"rival",team:HG.rivalTeam(k,G.starter||"steigling"),ch:k===4?11:map.ch||1,mix:k===4,
-  post:{1:"Was? Verloren? … Ich trainiere mehr! Wir sehen uns!",2:"Grr. Na gut, die Fehlertiere überlasse ich dir. Vorerst.",3:"Du … wirst echt gut. Aber ich auch!",4:"… Du hast gewonnen. Fair. Geh und schlag die Liga. Ich wiederhole derweil."}[k],rivalFlag:"rico"+k}));}
+ const lines=(HG.RIVALTXT&&HG.RIVALTXT.pre)||{1:["Rico: „Na, auch schon da? Mal sehen, wer von uns zuerst lernt!“"],2:["Rico: „Du schon wieder. Hast du gehört? Hier oben sollen Fehlertiere schlafen. Bias, Varianz und Rauschen. Ich fang sie alle!“"],3:["Rico: „Ich habe gehört, du hast Team Overfit zweimal geschlagen. Pah. Mich schlägst du nicht!“"],4:["Rico: „Hier endet die Siegesstraße. Und hier endet dein Weg. Ich habe so viel wiederholt wie noch nie!“"]}[k];
+ say(lines,()=>startTrainer({id:"rico"+k,cls:"Rivale",name:"Rico",look:"rival",team:HG.rivalTeam(k,G.starter||"steigling"),ch:k===4?NCH:map.ch||1,mix:k===4,
+  post:((HG.RIVALTXT&&HG.RIVALTXT.post)||{1:"Was? Verloren? … Ich trainiere mehr! Wir sehen uns!",2:"Grr. Na gut, die Fehlertiere überlasse ich dir. Vorerst.",3:"Du … wirst echt gut. Aber ich auch!",4:"… Du hast gewonnen. Fair. Geh und schlag die Liga. Ich wiederhole derweil."})[k],rivalFlag:"rico"+k}));}
 
 // ---------- Kampf ----------
 const parseTeam=t=>typeof t==='string'?t.split(',').map(x=>{const [a,b]=x.split(':');return [a,+b];}):t;
@@ -271,7 +271,7 @@ function startWild(sp,lv,o){o=o||{};
  const m=mk(sp,lv);if(o.roam&&G.roam[sp].hp!=null)m.hp=G.roam[sp].hp;seen(sp);if(m.shiny){S.shinies=(S.shinies||0)+1;setTimeout(()=>sfx("shiny"),300);}
  const ch=map.ch||1;
  startB({kind:"wild",ch,mon:STARTER,title:SP[sp].n,lv,hits:1,dmg:0,noRun:!!o.legend,
-  intro:o.legend?`<b>${SP[sp].n}</b> greift an! Ein legendäres Monster – fangen braucht mehr Wackler.`:o.roam?`Das Fehlertier <b>${SP[sp].n}</b> erscheint! Es flieht schnell – beeil dich!`:`Ein wildes <b>${esc(SP[sp].n)}</b>${m.shiny?" ✨":""} (Lv ${lv}) erscheint!`,
+  intro:o.legend?`<b>${SP[sp].n}</b> greift an! Ein legendäres Monster – fangen braucht mehr Wackler.`:o.roam?`${(HG.TXT&&HG.TXT.roamer)||"Das Fehlertier"} <b>${SP[sp].n}</b> erscheint! Es flieht schnell – beeil dich!`:`Ein wildes <b>${esc(SP[sp].n)}</b>${m.shiny?" ✨":""} (Lv ${lv}) erscheint!`,
   hg:{foes:[m],fi:0,wild:true,legend:o.legend,roam:o.roam,me:G.team.indexOf(lead()),turns:0,code:SP[sp].t.includes("cod"),mix:map.mix},pick:pickQ});}
 function pickQ(b){const h=b.hg||{};
  if(h.code){const p=QS.filter(q=>q.code&&isL(q.l));if(p.length)return pickW(p,b.asked);}
@@ -405,8 +405,8 @@ function bStart(B){
   const L=B.kind==="gym"?HG.GYM[B.ch]:null;
   if(B.kind==="gym")B.hg={foes:teamOf(L),fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},shownHp:1,gymL:L,leader:CH[B.ch].leader};
   else if(B.kind==="final"){const seg=Math.ceil(B.list.length/HG.LIGA.length);B.hg={foes:HG.LIGA.map(l=>mk(l.team.split(",").slice(-1)[0].split(":")[0],+l.team.split(",").slice(-1)[0].split(":")[1])),fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},seg,liga:true};}
-  else if(B.kind==="review")B.hg={foes:[mk("wiederholem",avgLv())],fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},core:true};
-  else B.hg={foes:[mk("schrittling",avgLv())],fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},core:true};
+  else if(B.kind==="review")B.hg={foes:[mk(HG.REVIEW||"wiederholem",avgLv())],fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},core:true};
+  else B.hg={foes:[mk(HG.BLITZMON||"schrittling",avgLv())],fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},core:true};
   if(B.hg.me<0)B.hg.me=0;
  }
  const h=B.hg;h.ms=h.ms||{};h.fs=h.fs||{};h.enter=performance.now();h.enterMe=performance.now();
@@ -450,7 +450,7 @@ function bEnd(res,kind,ch){document.body.classList.remove("hgb");const h=lastB;l
   if(h.tr.onWin){const f=h.tr.onWin;setTimeout(f,50);}
   if(h.tr.win)setTimeout(()=>run(h.tr.win),50);}
  if(kind==="gym"&&res==="win"){setFlag("badge"+ch);}
- if(kind==="final"&&res==="win"&&!G.flags.champ){setFlag("champ");healAll();setTimeout(()=>say(["Klara Klausur: „Glückwunsch! Du bist der neue <b>Champion der Klausur-Liga</b>. Und viel wichtiger: Du bist klausurreif.“",`${esc(CO.prof)} kommt herein: „Ich bin so stolz! Du hast nicht auswendig gelernt, sondern verstanden. Das nennt man Generalisierung.“`,"„Übrigens: Nördlich von Datenbach ist jetzt der <b>Generalisierungsgipfel</b> offen. Und der Prüfungsturm in Metrik-Markt hält dich frisch, bis zur echten Klausur.“"]),400);}
+ if(kind==="final"&&res==="win"&&!G.flags.champ){setFlag("champ");healAll();setTimeout(()=>say([`${esc(HG.LIGA[HG.LIGA.length-1].name)}: „Glückwunsch! Du bist der neue <b>Champion der Klausur-Liga</b>. Und viel wichtiger: Du bist klausurreif.“`,`${esc(CO.prof)} kommt herein: „Ich bin so stolz! Du hast nicht auswendig gelernt, sondern verstanden. Das nennt man Generalisierung.“`,(HG.TXT&&HG.TXT.champEnd)||"„Übrigens: Nördlich von Datenbach ist jetzt der <b>Generalisierungsgipfel</b> offen. Und der Prüfungsturm in Metrik-Markt hält dich frisch, bis zur echten Klausur.“"]),400);}
  if(h&&h.tr&&h.tr.onEnd)setTimeout(()=>h.tr.onEnd(res),50);
  setTimeout(postBattle,80);save();}
 let lastB=null;
@@ -488,7 +488,7 @@ function pruefTurm(){if(S.badges.length<2)return say("Turmwächterin: „Der Pr�
  const pool=XQS.filter(q=>isL(q.l)&&S.st[q.id]&&(S.st[q.id].r<2||isDue(q)));const all=XQS.filter(q=>isL(q.l));
  say([`Turmwächterin: „Willkommen im Prüfungsturm! Runde um Runde, ohne Heilen dazwischen. Gefragt wird zuerst, was bei dir <b>fällig</b> ist oder <b>wackelt</b> (gerade ${pool.length} Fragen), sonst alles Gelernte.“`,`„Deine beste Serie: <b>${G.best||0}</b> Runden.“`],null,[["Antreten",()=>{G.streak=0;turmRound();}],["Später",null]]);}
 function turmRound(){const pool=XQS.filter(q=>isL(q.l)&&S.st[q.id]&&(S.st[q.id].r<2||isDue(q)));const all=XQS.filter(q=>isL(q.l));const p=pool.length>=3?pool:all;
- const sps=Object.keys(SP).filter(k=>!SP[k].legend&&k!=="klausurion");const lv=avgLv()+Math.min(10,G.streak);
+ const sps=Object.keys(SP).filter(k=>!SP[k].legend&&!SP[k].hidden);const lv=avgLv()+Math.min(10,G.streak);
  startTrainer({cls:"Prüfling",name:`Runde ${G.streak+1}`,look:rnd(["nerd","lass","youngster","scientist","hiker"]),team:[[rnd(sps),lv],[rnd(sps),lv]],pool:p,ch:1,post:"Runde geschafft!",
   onEnd:res=>{if(res==="win"){G.streak++;G.best=Math.max(G.best||0,G.streak);const c=10*G.streak;S.coins+=c;if(G.streak%5===0)giveItem("sonderbonbon",1);save();
    say(`Turmwächterin: „Runde ${G.streak} geschafft! +${c} 🪙${G.streak%5===0?" und ein Sonderbonbon":""}. Weiter?“`,null,[["Nächste Runde",()=>turmRound()],["Aufhören",()=>{healAll();say(`Serie beendet: <b>${G.streak}</b> Runden.`);}]]);}
@@ -528,7 +528,7 @@ function openPC(){modal("Box (Computer)",`<p class="dim">Im Team: ${G.team.lengt
  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const m=G.team.splice(+b.dataset.d,1)[0];G.box.push(m);save();openPC();});
  document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{if(G.team.length>=6)return toast("Das Team ist voll (6).");const m=G.box.splice(+b.dataset.w,1)[0];m.hp=stat(m).hp;m.st=null;G.team.push(m);save();openPC();});}
 function fundorte(sp){const l=[];Object.values(HG.MAPS).forEach(m=>(m.enc||[]).forEach(e=>{if(e[0]===sp)l.push(`${m.name}${e[4]?" (nachts)":""}`);}));return [...new Set(l)];}
-function openHDex(sel){const ids=Object.keys(SP).filter(k=>k!=="klausurion");const sc=ids.filter(k=>G.dex.seen[k]).length,cc=ids.filter(k=>G.dex.caught[k]).length;
+function openHDex(sel){const ids=Object.keys(SP).filter(k=>!SP[k].hidden);const sc=ids.filter(k=>G.dex.seen[k]).length,cc=ids.filter(k=>G.dex.caught[k]).length;
  modal("Dex",`<p class="dim">Gesehen ${sc} · Gefangen ${cc} · ${ids.length} Arten insgesamt</p><div class="dexgrid">${ids.map((k,i)=>{const s=G.dex.seen[k],c=G.dex.caught[k];return `<button class="dexc${c?" got":""}" data-s="${k}" ${s?"":"disabled"}><canvas class="mc2" data-sp="${k}" data-hid="${s?0:1}" width="40" height="40"></canvas><small>${String(i+1).padStart(3,"0")} ${s?esc(SP[k].n):"???"}</small></button>`;}).join("")}</div><div id="dexd"></div>
  <details><summary>Typen-Tabelle</summary><div class="tytab">${HG.EFF.map(e=>`<div>${typeBadges([e[0]])} → ${typeBadges([e[1]])} <b>${e[2]===2?"×2":"×½"}</b> <span class="dim">${esc(e[3])}</span></div>`).join("")}</div></details>`);
  document.querySelectorAll("canvas.mc2").forEach(c=>{const g=c.getContext("2d");g.imageSmoothingEnabled=false;HGS.drawMon(g,SP[c.dataset.sp],0,0,40,{alpha:c.dataset.hid==="1"?.08:1});});
@@ -545,12 +545,12 @@ function openBagHG(){const items=Object.entries(G.bag).filter(([k,n])=>n>0);
 function openShop(){const lv=S.badges.length;const stock=HG.SHOPS.filter(([b])=>b<=lv).flatMap(([,l])=>l);
  modal("Lernmarkt",`<p class="dim">🪙 ${S.coins||0} · Mehr Angebot mit mehr Orden.</p>${stock.map(k=>{const I=HG.ITEMS[k];return `<div class="srow"><div><b>${I.n}</b> <span class="dim">(${G.bag[k]||0} im Beutel)</span><br><span class="dim">${esc(I.d)}</span></div><div class="num">${I.p} 🪙</div><button class="btn" data-b="${k}">Kaufen</button></div>`;}).join("")}`);
  document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const I=HG.ITEMS[b.dataset.b];if((S.coins||0)<I.p){toast("Nicht genug Münzen – Trainer besiegen und Fragen beantworten bringt welche!");sfx("bad");return;}S.coins-=I.p;giveItem(b.dataset.b,1);sfx("coin");openShop();});}
-function openBadges(){modal("Orden",`<div class="badges">${CH.slice(1).map(c=>`<div class="bdg${S.badges.includes(c.n)?" on":""}"><span style="background:${S.badges.includes(c.n)?HG.TYPES[["dat","lin","kur","var","reg","rob","gra","nac","zuf","met","bau"][c.n-1]].c:"#ccc"}">${c.n}</span><small>${esc(c.leader)}<br>${esc(c.t)}</small></div>`).join("")}</div>`);}
+function openBadges(){modal("Orden",`<div class="badges">${CH.slice(1).map(c=>`<div class="bdg${S.badges.includes(c.n)?" on":""}"><span style="background:${S.badges.includes(c.n)?c.mon.col:"#ccc"}">${c.n}</span><small>${esc(c.leader)}<br>${esc(c.t)}</small></div>`).join("")}</div>`);}
 function openGear(){const can=S.badges.length>=2;const t=tod();
  modal("Lerngear",`<div class="gear"><div class="mk"><b>🕒 ${new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</b> · ${({morgen:"Morgen",tag:"Tag",abend:"Abend",nacht:"Nacht"})[t]} – ${t==="nacht"||t==="abend"?"manche Monster zeigen sich nur jetzt!":"nachts erscheinen andere Monster."}</div>
  <h3>🗺 Karte ${can?"– Fliegen":"(Fliegen ab 2 Orden)"}</h3><div class="towns">${HG.TOWNS.map(id=>{const k=G.towns.includes(id);return `<button class="btn" data-fly="${id}" ${k&&can&&!B?"":"disabled"}>${k?esc(HG.MAPS[id].name):"???"}</button>`;}).join("")}</div>
  <h3>📞 Telefon</h3><div class="towns"><button class="btn" data-ph="mama">Mama</button><button class="btn" data-ph="prof">${esc(CO.prof)}</button><button class="btn" data-ph="rep">Repetitorin (Wiederholung)</button><button class="btn" data-ph="rico">Rico</button></div>
- ${G.flags.roam?`<h3>📡 Fehlertiere</h3><p class="dim">${Object.entries(G.roam).filter(([k])=>!G.dex.caught[k]).map(([k,v])=>`${SP[k].n}: ${HG.MAPS[v.map].name}`).join(" · ")||"Alle gefangen!"}</p>`:""}</div>`);
+ ${G.flags.roam?`<h3>📡 ${(HG.TXT&&HG.TXT.roamers)||"Fehlertiere"}</h3><p class="dim">${Object.entries(G.roam).filter(([k])=>!G.dex.caught[k]).map(([k,v])=>`${SP[k].n}: ${HG.MAPS[v.map].name}`).join(" · ")||"Alle gefangen!"}</p>`:""}</div>`);
  document.querySelectorAll("[data-fly]").forEach(b=>b.onclick=()=>{const id=b.dataset.fly,m=HG.MAPS[id];closeM();let x=2,y=9;const c=(m.buildings||[]).find(b=>b.kind==="center"||b.kind==="home");if(c){x=c.dx;y=c.y+c.h;}sfx("jump");warpTo(id,x,y,"d");});
  document.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{closeM();const k=b.dataset.ph;
   if(k==="mama")return say(["Mama: „Hallo Schatz! Ich hoffe, du isst genug. Und denk dran: lieber jeden Tag ein bisschen als alles am Abend vorher!“"]);
@@ -574,7 +574,7 @@ function fit(){const sc=document.querySelector(".screen");if(!sc)return;const w=
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;cx.imageSmoothingEnabled=false;}VW=Math.ceil(cw/T);VH=Math.ceil(ch/T);}
 addEventListener("resize",()=>{fit();if(map)draw(performance.now());});
 function init(){fit();setTimeout(fit,50);
- if(!S.m.hg){S.m.hg={map:HG.START.map,x:HG.START.x,y:HG.START.y,dir:"d",team:[],box:[],bag:{},flags:{},dex:{seen:{},caught:{}},visited:[],towns:[],ret:{},taken:{},roam:{},lastCenter:{map:"datenbach-home",x:5,y:5},best:0,streak:0,isNew:1};}
+ if(!S.m.hg){S.m.hg={map:HG.START.map,x:HG.START.x,y:HG.START.y,dir:"d",team:[],box:[],bag:{},flags:{},dex:{seen:{},caught:{}},visited:[],towns:[],ret:{},taken:{},roam:{},lastCenter:{map:HG.START.map,x:HG.START.x,y:HG.START.y},best:0,streak:0,isNew:1};}
  G=S.m.hg;S.intro=true;
  const id=HG.MAPS[G.map]?G.map:HG.START.map;load(id,G.x,G.y,G.dir,true);
  const bb=$("bBag");if(bb){bb.textContent="Start";bb.onclick=openStart;}
@@ -585,7 +585,7 @@ function welcome(){
   return say(old?[`Willkommen zurück, ${esc(CO.hero)}! Das Spiel ist jetzt ein großes Monster-Abenteuer mit Städten, Routen, Fangen, Team, Rivale und Story.`,"Dein Lernstand – Lektionen, gemeisterte Fragen, Orden und Code-Werkstatt – bleibt komplett erhalten.","Hol dir zuerst im Labor dein Partner-Monster. Mama ist unten in der Küche."]:
    [`${esc(CO.hero)}! Aufwachen!`,"Heute ist der große Tag: Professorin Varianz will dir ein Monster anvertrauen.","Steuerung: Pfeiltasten oder Steuerkreuz zum Laufen, <b>A</b> (Leertaste/Enter) zum Sprechen, <b>Start</b> (Esc) für das Menü mit Team, Dex, Beutel und Lerngear."]);}
  banner(map.name||"");}
-function respawn(){healAll();if(B&&B.hg&&B.hg.pool&&B.hg.tr)return;const c=G.lastCenter||{map:"datenbach",x:5,y:8};load(c.map,c.x,c.y,"d");}
+function respawn(){healAll();if(B&&B.hg&&B.hg.pool&&B.hg.tr)return;const c=G.lastCenter||{map:HG.START.map,x:HG.START.x,y:HG.START.y};load(c.map,c.x,c.y,"d");}
 return {id:"hg",W:{tutor:"Die Tutorin",healName:"Lernzentrum",practice:"im hohen Gras",go:"Kämpfen",run:"Fliehen",attack:"Antworten",hitTxt:"Richtig!",missTxt:"Falsch!",
   practiceIntro:"fragen dich die Monster im hohen Gras genau dazu",afterLesson:"Im hohen Gras und gegen Trainer fragen dich die Monster jetzt genau dazu"},
  hudHead:()=>{if(!G||!G.team.length)return `<span>Noch kein Monster</span>`;const m=lead();return `<span>${esc(spName(m))} Lv ${m.lv}</span><span>KP ${m.hp}/${stat(m).hp}</span>`;},

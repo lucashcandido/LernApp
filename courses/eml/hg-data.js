@@ -117,7 +117,7 @@ _sp("rauschor","Rauschor",["zuf","dat"],"quad","#5b6ee0","#f4f1ea",[100,85,90,95
 _sp("overfitus","Overfitus",["var","dat"],"serpent","#2a2236","#e04a3f",[105,110,90,95],null,3,"overfitus","Das Monster von Team Overfit. Es hat jeden Datensatz der Region auswendig gelernt und versteht keinen einzigen.",{legend:true});
 _sp("generalis","Generalis",["reg","met"],"bird","#f4f1ea","#f2c230",[110,100,105,100],null,3,"generalis","Erscheint nur denen, die auf neuen Daten genauso gut sind wie auf alten. Gilt als Hüter der Generalisierung.",{legend:true});
 _sp("wiederholem","Wiederholem",["dat","met"],"biped","#8c96a3","#4f5763",[70,50,80,30],null,2,"wiederholem","Taucht genau dann auf, wenn etwas fällig ist. Nach 3, 7, 14 und 30 Tagen klopft es wieder an.");
-_sp("klausurion","Klausurion",["met","dat"],"serpent","#3b3f4a","#f2c230",[120,110,110,100],null,3,"klausurion","Das Monster der Champion. Es stellt keine Fangfragen – nur Fragen, die man wirklich verstanden haben muss.");
+_sp("klausurion","Klausurion",["met","dat"],"serpent","#3b3f4a","#f2c230",[120,110,110,100],null,3,"klausurion","Das Monster der Champion. Es stellt keine Fangfragen – nur Fragen, die man wirklich verstanden haben muss.",{hidden:true});
 HG.STARTERS=["steigling","funkelgrad","knospling"];
 // Lernliste aus den Typen erzeugen
 Object.values(HG.SP).forEach(s=>{const a=HG.TM[s.t[0]],b=s.t[1]?HG.TM[s.t[1]]:HG.TM.dat;
