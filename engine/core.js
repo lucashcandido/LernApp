@@ -425,10 +425,18 @@ addEventListener("keydown",e=>{
  const d=KM[e.key];
  if(LP&&!$("modal").hidden&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const b=$(e.key==="ArrowRight"?"lnext":"lprev");if(b&&!b.disabled)b.click();return;}
  if(d&&!B){e.preventDefault();if(!held.includes(d))held.push(d);return;}
+ if(d&&B&&$("modal").hidden&&navBtn(d)){e.preventDefault();return;}
  if(e.key===" "||e.key==="Enter"||e.key==="e"||e.key==="E"){if(e.target.tagName==="BUTTON"&&(B||!$("modal").hidden||D))return;e.preventDefault();A();}
  if(e.key==="Escape"||e.key==="x"||e.key==="X")Bk();
  if(B&&/^[1-4]$/.test(e.key)){const o=document.querySelectorAll(".opts .btn")[+e.key-1];if(o&&!o.disabled)o.click();}
 });
+// WASD/Pfeile im Kampf: Fokus räumlich zwischen den Knöpfen bewegen (Attacken, Antworten, Menü)
+function navBtn(d){const bs=[...document.querySelectorAll("#qbox button")].filter(b=>!b.disabled&&b.offsetParent);if(!bs.length)return false;
+ const cur=bs.includes(document.activeElement)?document.activeElement:null;if(!cur){bs[0].focus();return true;}
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const v={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[d];if(!v)return false;
+ let best=null,bd=1e9;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+  const along=dx*v[0]+dy*v[1];if(along<=4)continue;const side=Math.abs(dx*v[1]+dy*v[0]);const sc=along+side*2;if(sc<bd){bd=sc;best=b;}}
+ if(best){best.focus();best.scrollIntoView({block:"nearest"});}return true;}
 addEventListener("keyup",e=>{const d=KM[e.key];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1);}});
 addEventListener("blur",()=>held.length=0);
 document.querySelectorAll(".key").forEach(k=>{const d=k.dataset.dir;
