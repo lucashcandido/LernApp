@@ -25,6 +25,17 @@ Der Spielstand liegt im `localStorage` des Browsers (pro Kurs `lernapp-<kurs>-v1
 5. Gemeistertes wird nach 3, 7, 14 und 30 Tagen wieder **fällig** (Repetitorin im Startdorf).
 6. **Klausurreife** = 60 % Anteil frisch gemeisterter Fragen + 40 % bestes Simulationsergebnis der letzten 14 Tage. „Klausurreif ✓“ = Simulation bestanden und ≥ 90 % frisch gemeistert.
 
+## EML: Monster-Abenteuer
+Der EML-Kurs ist ein großes Monster-RPG im Stil der Taschenmonster-Klassiker der 4. Generation. Figuren, Namen und Grafiken sind eigene, nur das Spielprinzip ist übernommen.
+- **Welt:** Datenbach, 11 Städte mit Arena, Lernzentrum, Lernmarkt, Hörsaal und Häusern, 12 Routen (darunter zwei Höhlen und ein Moor), Brunnen, Turm, Leuchtturm, Kraftwerk, Spam-Zentrale, Lichtung, Klausurplateau und Generalisierungsgipfel. Dazu Tag und Nacht nach echter Uhrzeit.
+- **Story:** Wahl eines Partners aus drei Startern, Rivale Rico, Team Overfit mit Dr. Memorix, drei umherziehende Fehlertiere (Bias, Varianz, Rauschen) und zwei Legendäre.
+- **Kampf:** Menü mit Kampf, Beutel, Team und Flucht. Jede Attacke ist eine echte Frage. 12 Typen mit Stärken und Schwächen, die aus dem Stoff begründet sind (z. B. Regel schlägt Varianz, weil Regularisierung Overfitting zähmt). Dazu Statusprobleme, Items und Trainer mit Sichtlinie.
+- **Fangen und Team:** 55 Arten mit Dex-Texten, die selbst Stoff erklären. Beim Fangen ist jeder Wackler des Balls eine Frage. Es gibt Level, EP, Entwicklungen, neue Attacken, ein Team aus bis zu 6 Monstern, eine Box und einen Begleiter, der hinter dir herläuft.
+- **Lerngear:** Uhr, Karte mit Fliegen, Telefon (Repetitorin startet eine Wiederholung) und Fehlertier-Radar.
+- **Extras:** Prüfungsturm (Serien aus fälligen Fragen), Code-Turnier, Blitzrunde und Code-Dojo.
+- **Klausur-Liga:** Top Vier und Champion sind die Klausur-Simulation in fünf Runden. Es gelten die bekannten Regeln.
+- **Code-Lektionen:** In jeder Code-Werkstatt bringt ein Code-Mentor die Werkzeuge der Programmierübung bei, also Python, numpy und scikit-learn. Dazu gibt es Code-Fragen: Ausgabe vorhersagen, Lücken füllen und Code-Puzzles (Zeilen in die richtige Reihenfolge bringen). Die bewerteten Übungsfunktionen werden dort nicht gelöst. Code-Fragen zählen nicht zur Kapitel-Meisterung und nicht zur Klausur.
+
 ## Spielspaß (ändert nichts an den Bestehensregeln)
 - **Sound**: kleine Chiptune-Effekte und eine eigene 8-Bit-Hintergrundmusik pro Spiel, außerdem Kampf-, Blitzrunden- und ruhige Klausurmusik. Alles wird live per WebAudio erzeugt, es gibt keine Audiodateien. Musik und Effekte lassen sich im Beutel getrennt abschalten.
 - **Münzen und Combos**: Jede richtige Antwort bringt Münzen. Ab drei richtigen Antworten in Folge gibt es eine Combo mit Bonus.
@@ -57,7 +68,7 @@ Im Startmenü „Ordner prüfen“ wählen und den Ordner `WiSe2627` angeben. Di
 ```
 index.html              Menü + Spielgerät (CSS, HTML)
 engine/menu.js          Startmenü, Kurs laden, Ordner prüfen
-engine/core.js, engine/fun.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
+engine/core.js, engine/fun.js, engine/mode-hg.js, engine/hg-sprites.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
 engine/mode-*.js        Spielwelten: rpg, zelda (Dungeon), mario (Jump'n'Run), kart (Rennen); Kurs wählt per mode in registry.js
 engine/content.js       Bausteine für Kursinhalte: lesson(), les(), mc(), num(), gen()
 courses/registry.js     Kursliste, Klausurtermine, bekannte Quelldateien

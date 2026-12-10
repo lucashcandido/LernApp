@@ -1,12 +1,12 @@
 // ===== Kursliste der LernApp =====
 // known = Dateien aus dem Ordner WiSe2627, aus denen der Kurs schon gebaut ist (Dateiname reicht, Unterordner egal).
 // „Ordner prüfen“ im Startmenü meldet alles andere als neu.
-const BUILD="2026-12-04c";
+const BUILD="2026-12-10a";
 const COURSES=[
- {id:"eml",mode:"rpg",genre:"Monster-RPG",title:"Einführung in Maschinelles Lernen",short:"EML",brand:"EMLmon",sym:"ŷ",color:"#c8322b",chapters:11,
+ {id:"eml",mode:"hg",genre:"Monster-Abenteuer",title:"Einführung in Maschinelles Lernen",short:"EML",brand:"EMLmon",sym:"ŷ",color:"#c8322b",chapters:11,
   folder:"Einführung in Maschinelles lernen",
   exam:[{d:"2027-02-02",l:"Klausur"},{d:"2027-03-24",l:"Zweittermin"}],
-  scripts:["courses/eml/course.js","courses/eml/data.js","courses/eml/data2.js","courses/eml/werkstatt.js","engine/extra.js","courses/eml/extra.js"],
+  scripts:["courses/eml/course.js","courses/eml/data.js","courses/eml/data2.js","courses/eml/werkstatt.js","engine/extra.js","courses/eml/extra.js","courses/eml/code.js","engine/hg-sprites.js","courses/eml/hg-data.js","courses/eml/hg-world.js"],
   known:["Einführung Maschinelles Lernen Handout Teil 1.pdf","Einführung Maschinelles Lernen Teil 2.pdf","Einführung in Maschinelles Lernen Teil 3.pdf","Einführung in Maschinelles Lernen Teil 5.pdf","slides_lecture_handout_part_06.pdf","slides_lecture_handout_part_07.pdf",
    "Programmierübung Übung 2 EML 26 27.zip","Programmierübung Übung 3 Nov 13.zip","Programmierübung - Übung 2-20261130.zip","Programmierübung - Übung 3-20261130.zip","Programmierübung - Übung 4-20261130.zip","Programmierübung - Übung 5-20261130.zip","Programmierübung - Übung 6-20261130.zip","Programmierübung - Übung 7-20261130.zip"]},
  {id:"gdb",mode:"zelda",genre:"Dungeon-Abenteuer",title:"Grundlagen von Datenbanken",short:"GDB",brand:"DBmon",sym:"⋈",color:"#2f6fb8",chapters:10,

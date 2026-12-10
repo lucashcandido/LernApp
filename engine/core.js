@@ -29,13 +29,15 @@ S.sims=S.sims||[];S.m=S.m||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lvl=()=>5+Math.floor(S.xp/50);
-const chQ=ch=>QS.filter(q=>q.ch===ch);
+const XQS=QS.filter(q=>!q.code);
+const chQ=ch=>QS.filter(q=>q.ch===ch&&!q.code);
 const isM=q=>{const s=S.st[q.id];return !!(s&&s.r>=2);};
 const IV=[0,0,3,7,14,30];
 const isDue=q=>{const s=S.st[q.id];if(!s||s.r<2)return false;return Date.now()-(s.t||0)>IV[Math.min(5,s.r)]*DAY;};
 const fresh=q=>isM(q)&&!isDue(q);
 const mastery=ch=>{const l=chQ(ch);return [l.filter(isM).length,l.length];};
-const lesOf=ch=>LES.filter(l=>l.ch===ch);
+const lesOf=ch=>LES.filter(l=>l.ch===ch&&!l.code);
+const codeLes=ch=>LES.filter(l=>l.ch===ch&&l.code);
 const lesById=id=>LES.find(l=>l.id===id);
 const isL=id=>S.learned.includes(id);
 const lq=ch=>chQ(ch).filter(q=>isL(q.l));
@@ -48,14 +50,14 @@ const NCH=CH.length-1,ARENA=NCH+1;
 const PASS={tot:.85,ch:.7,days:14};
 const gymOpen=ch=>{const [m,n]=mastery(ch),cx=codeFor(ch);return !nextL(ch)&&m>=n&&!(cx&&!exDone(cx.id));};
 function reife(){
- const f=QS.filter(fresh).length/QS.length,now=Date.now(),rec=S.sims.filter(x=>now-x.t<PASS.days*DAY);
+ const f=XQS.filter(fresh).length/XQS.length,now=Date.now(),rec=S.sims.filter(x=>now-x.t<PASS.days*DAY);
  const best=rec.reduce((a,x)=>Math.max(a,x.p),0),passed=rec.some(x=>x.pass);
  return {pct:Math.round(100*(.6*f+.4*best)),fresh:f,best,passed,ready:passed&&f>=.9};
 }
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(S));
   const sum=JSON.parse(localStorage.getItem("lernapp-summary")||"{}"),r=reife();
-  sum[CO.id]={reife:r.pct,ready:r.ready,passed:r.passed,badges:S.badges.length,nb:NCH,mastered:QS.filter(isM).length,total:QS.length,les:S.learned.length,nles:LES.length,last:Date.now()};
+  sum[CO.id]={reife:r.pct,ready:r.ready,passed:r.passed,badges:S.badges.length,nb:NCH,mastered:XQS.filter(isM).length,total:XQS.length,les:S.learned.length,nles:LES.length,last:Date.now()};
   localStorage.setItem("lernapp-summary",JSON.stringify(sum));
  }catch(e){}
 }
@@ -92,8 +94,8 @@ function drawMon(c,m,flip){
 // ===== Kopfzeile =====
 function hud(){
  $("badges").innerHTML=CH.slice(1).map(c=>`<span class="bdg${S.badges.includes(c.n)?" on":""}" style="${S.badges.includes(c.n)?"background:"+c.mon.col:""}" title="${esc(W.badge||"Orden")} ${c.n}: ${esc(c.t)}">${c.n}</span>`).join("");
- const tot=QS.filter(isM).length,r=reife();
- $("lvl").innerHTML=`<span>${esc(STARTER.name)} Lv ${lvl()}</span><span>${esc(W.hpName||"KP")} ${Math.max(0,S.hp)}/100</span><span>Gemeistert ${tot}/${QS.length}</span><span>Klausurreife ${r.pct} %${r.ready?" ✓":""}</span><span>🪙 ${S.coins||0}</span>${S.days&&S.days.streak>1?`<span>🔥 ${S.days.streak}</span>`:""}`;
+ const tot=XQS.filter(isM).length,r=reife();
+ $("lvl").innerHTML=`${MODE.hudHead?MODE.hudHead():`<span>${esc(STARTER.name)} Lv ${lvl()}</span><span>${esc(W.hpName||"KP")} ${Math.max(0,S.hp)}/100</span>`}<span>Gemeistert ${tot}/${XQS.length}</span><span>Klausurreife ${r.pct} %${r.ready?" ✓":""}</span><span>🪙 ${S.coins||0}</span>${S.days&&S.days.streak>1?`<span>🔥 ${S.days.streak}</span>`:""}`;
 }
 
 // ===== Dialog & Banner =====
@@ -116,7 +118,7 @@ function streakTxt(q){const s=S.st[q.id];if(!s)return "neu";if(isDue(q))return "
 function atProf(){
  if(!S.intro)return intro();
  const tot=QS.filter(isM).length,r=reife();
- say([`${esc(CO.prof)}: „Du hast ${S.badges.length} von ${NCH} ${esc(W.badges)} und ${tot} von ${QS.length} Fragen gemeistert. Deine <b>Klausurreife</b> liegt bei <b>${r.pct} %</b>.“`,
+ say([`${esc(CO.prof)}: „Du hast ${S.badges.length} von ${NCH} ${esc(W.badges)} und ${tot} von ${XQS.length} Fragen gemeistert. Deine <b>Klausurreife</b> liegt bei <b>${r.pct} %</b>.“`,
   "„Eine Frage gilt als gemeistert, wenn du sie <b>zweimal hintereinander</b> richtig beantwortet hast. Ein Fehler setzt die Serie auf null. Rechenfragen kommen jedes Mal mit neuen Zahlen – auswendig lernen hilft nicht.“",
   `„Gemeistertes wird nach 3, 7, 14 und 30 Tagen wieder <b>fällig</b>. ${esc(W.rep)} stellt dir alles, was wackelt oder fällig ist.“`,
   `„Klausurreif bist du, wenn du die <b>Klausur-Simulation</b> mit mindestens 85 % insgesamt und 70 % in jedem Kapitel bestanden hast (in den letzten ${PASS.days} Tagen) und mindestens 90 % des Stoffs frisch sitzt.“`]);
@@ -177,7 +179,7 @@ function inst(q){let x=q;if(q.gen){const g=q.gen(Math.random);x=Object.assign({}
   x=Object.assign({},x,{tf:true,cand:x.opts[show],right:x.opts[x.a],opts:["Ja, das ist richtig","Nein, das ist falsch"],a:show===x.a?0:1});}
  return x;}
 const fmt=x=>String(+(+x).toFixed(4)).replace(".",",");
-const rightTxt=q=>q.t==="x"?q.acc[0]:q.t==="o"?q.model:q.t!=="m"?fmt(q.ans):q.tf?`${q.opts[q.a]} – die richtige Antwort ist: ${q.right}`:q.opts[q.a];
+const rightTxt=q=>q.t==="p"?q.lines.join(" ⏎ "):q.t==="x"?q.acc[0]:q.t==="o"?q.model:q.t!=="m"?fmt(q.ans):q.tf?`${q.opts[q.a]} – die richtige Antwort ist: ${q.right}`:q.opts[q.a];
 // ===== Eingabe- und Freitextfragen =====
 // Eingabe (t:"x"): kurze Antwort, lokal geprüft gegen eine Liste akzeptierter Schreibweisen.
 const normT=s=>String(s).toLowerCase().normalize("NFC").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[„“”"'`´]/g,"").replace(/\s*([(),=<>*;])\s*/g,"$1").replace(/;+$/,"").replace(/\s+/g," ").trim();
@@ -222,9 +224,9 @@ function startB(cfg){
  B=Object.assign({ehp:cfg.hits,asked:new Set(),lock:false,err:0},cfg);
  MODE.stop&&MODE.stop();
  $("world").hidden=true;$("battle").hidden=false;
- MODE.bStart(B);
- $("en").textContent=B.title;$("el").textContent=B.sub||("Lv "+B.lv);$("pn").textContent=STARTER.name;bars();
- qb(`<p class="qtext">${B.intro}</p><div class="acts"><button class="btn pri" id="go">${B.kind==="final"?"Klausur starten":esc(W.go)}</button>${B.kind==="wild"?`<button class="btn" id="run">${esc(W.run)}</button>`:""}</div>`);
+ $("en").textContent=B.title;$("el").textContent=B.sub||("Lv "+B.lv);$("pn").textContent=STARTER.name;
+ MODE.bStart(B);bars();
+ qb(`<p class="qtext">${B.intro}</p><div class="acts"><button class="btn pri" id="go">${B.kind==="final"?"Klausur starten":esc(W.go)}</button>${B.kind==="wild"&&!B.noRun?`<button class="btn" id="run">${esc(W.run)}</button>`:""}</div>`);
  $("go").onclick=nextQ;B.combo=0;if($("run"))$("run").onclick=()=>endB();$("go").focus();
 }
 function bars(){
@@ -239,6 +241,8 @@ function bars(){
 }
 function qb(h){$("qbox").innerHTML=h;}
 function nextQ(){
+ if(MODE.menu&&!B.menuDone&&B.kind!=="final"&&B.kind!=="blitz"&&B.kind!=="review"){B.lock=true;return MODE.menu(B,()=>{if(!B)return;B.menuDone=true;nextQ();});}
+ if(B.menuDone)B.menuDone=false;
  const q0=B.pick(B);B.asked.add(q0.id);const q=inst(q0);B.cur=q;B.lock=false;bars();
  const meta=B.kind==="final"?`<div class="qmeta">Klausur · Frage ${B.ans.length+1}/${B.list.length} · Kapitel ${q.ch}</div>`:`<div class="qmeta">Lektion ${q.l} · ${esc(lesById(q.l).title)} · ${streakTxt(q)}${q.gen?" · neue Zahlen":""}</div>`;
  if(q.t==="m"){
@@ -255,6 +259,16 @@ function nextQ(){
    if(SAMPLE)$("fb").innerHTML=`<p class="dim">Claude prüft deine Antwort …</p>`;
    const r=await grade(q,v);if(!B||B.cur!==q)return;answer(r.ok,null,v,r.fb);};
   $("oi").focus();
+ }else if(q.t==="p"){
+  const all=q.lines.map((l,i)=>({l,i})).concat((q.extra||[]).map((l,j)=>({l,i:-1-j}))).sort(()=>Math.random()-.5);B.pz={all,pick:[]};
+  qb(meta+`<div class="qtext">${q.html?q.q:esc(q.q)}</div><div class="pz"><div class="pzl"><small>Zeilen (antippen zum Einfügen)</small><div id="pzp"></div></div><div class="pzl"><small>Dein Programm (antippen zum Entfernen)</small><div id="pza"></div></div></div><div class="acts"><button class="btn pri" id="pzok" disabled>${B.kind==="final"?"Abgeben":esc(W.attack)}</button></div><div id="fb"></div>`);
+  const draw=()=>{const P=B.pz;$("pzp").innerHTML=P.all.map((o,k)=>P.pick.includes(k)?"":`<button class="pzb" data-k="${k}"><code>${esc(o.l)}</code></button>`).join("");
+   $("pza").innerHTML=P.pick.map((k,j)=>`<button class="pzb in" data-j="${j}"><code>${esc(P.all[k].l)}</code></button>`).join("")||`<p class="dim">noch leer</p>`;
+   $("pzok").disabled=P.pick.length!==q.lines.length;
+   document.querySelectorAll("#pzp .pzb").forEach(b=>b.onclick=()=>{if(B.lock)return;P.pick.push(+b.dataset.k);draw();});
+   document.querySelectorAll("#pza .pzb").forEach(b=>b.onclick=()=>{if(B.lock)return;P.pick.splice(+b.dataset.j,1);draw();});};
+  draw();
+  $("pzok").onclick=()=>{const P=B.pz,got=P.pick.map(k=>P.all[k].l);const ok=got.every((l,i)=>l===q.lines[i])||(q.alt||[]).some(a=>a.every((l,i)=>l===got[i]));answer(ok,null,got.join(" ⏎ "));};
  }else{
   qb(meta+`<div class="qtext">${q.html?q.q:esc(q.q)}</div><form class="numrow" id="nf"><input id="ni" inputmode="decimal" autocomplete="off" placeholder="Zahl, z. B. 1,5 oder 23/14" aria-label="Antwort"><button class="btn pri">${B.kind==="final"?"Abgeben":esc(W.attack)}</button></form><div id="fb"></div>`);
   $("nf").onsubmit=e=>{e.preventDefault();const v=$("ni").value;if(!v.trim())return;answer(checkNum(v,q),null,v);};
@@ -272,23 +286,24 @@ function answer(ok,btn,given,extra){
  if(B.lock)return;B.lock=true;const q=B.cur;
  record(q,ok);
  if(B.kind==="blitz"){document.querySelectorAll(".opts .btn").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add("right");});if(btn&&!ok)btn.classList.add("wrong");save();return blitzAnswer(ok,q);}
- document.querySelectorAll(".opts .btn").forEach(b=>b.disabled=true);if($("ni"))$("ni").disabled=true;if($("oi"))$("oi").disabled=true;
+ document.querySelectorAll(".opts .btn,.pzb").forEach(b=>b.disabled=true);if($("ni"))$("ni").disabled=true;if($("oi"))$("oi").disabled=true;if($("pzok"))$("pzok").disabled=true;
  if(B.kind==="final"){
   B.ans.push({q,ok,given,extra});B.ehp--;if(btn)btn.classList.add("picked");MODE.bHit&&MODE.bHit("step",B);
   $("fb").innerHTML=`<div class="acts"><button class="btn pri" id="nx">${B.ans.length<B.list.length?"Nächste Frage":"Klausur abgeben"}</button></div>`;
   $("nx").onclick=resolve;$("nx").focus();bars();save();return;
  }
- if(ok){B.ehp--;MODE.bHit("foe",B);sfx("ok");funCorrect(q);}else{B.err++;S.hp-=B.dmg;MODE.bHit("hero",B);sfx("bad");funWrong();}
+ let mx="";
+ if(ok){if(MODE.dmg)mx=MODE.dmg(B,q)||"";else B.ehp--;MODE.bHit("foe",B);sfx("ok");funCorrect(q);}else{B.err++;if(MODE.hurt)mx=MODE.hurt(B,q)||"";else S.hp-=B.dmg;MODE.bHit("hero",B);sfx("bad");funWrong();}
  document.querySelectorAll(".opts .btn").forEach(b=>{if(+b.dataset.i===q.a)b.classList.add("right");});
  if(btn&&!ok)btn.classList.add("wrong");
  const right=rightTxt(q),s=S.st[q.id];
  const st=ok?(s.r>=2?" Diese Frage sitzt jetzt.":" Noch einmal richtig, dann sitzt sie."):"";
- $("fb").innerHTML=`<div class="feed ${ok?"ok":"bad"}"><strong>${ok?esc(W.hitTxt)+st:esc(W.missTxt)+(q.t==="o"?" Noch nicht alle Kernpunkte.":" Richtig wäre: "+esc(right))}</strong>${extra||""}${q.t==="o"?`<details${ok?"":" open"}><summary>Musterlösung</summary><p>${esc(q.model)}</p></details>`:""}${q.e?(q.html?q.e:esc(q.e)):""}</div><div class="acts"><button class="btn pri" id="nx">Weiter</button>${ok?"":`<button class="btn" id="lx">Lektion ${q.l} nochmal ansehen</button>`}</div>`;
+ $("fb").innerHTML=`${mx?`<div class="bmsg">${mx}</div>`:""}<div class="feed ${ok?"ok":"bad"}"><strong>${ok?esc(W.hitTxt)+st:esc(W.missTxt)+(q.t==="o"?" Noch nicht alle Kernpunkte.":q.t==="p"?" Richtig wäre:":" Richtig wäre: "+esc(right))}</strong>${!ok&&q.t==="p"?`<pre class="pzr">${esc(q.lines.join("\n"))}</pre>`:""}${extra||""}${q.t==="o"?`<details${ok?"":" open"}><summary>Musterlösung</summary><p>${esc(q.model)}</p></details>`:""}${q.e?(q.html?q.e:esc(q.e)):""}</div><div class="acts"><button class="btn pri" id="nx">Weiter</button>${ok?"":`<button class="btn" id="lx">Lektion ${q.l} nochmal ansehen</button>`}</div>`;
  $("nx").onclick=resolve;if($("lx"))$("lx").onclick=()=>openLesson(q.l);$("nx").focus();bars();save();
 }
 function anim(el){if(!el)return;el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit");}
 function resolve(){
- if(B.kind==="final"){if(B.ans.length>=B.list.length)return simEnd();return nextQ();}
+ if(B.kind==="final"){if(B.ans.length>=B.list.length)return simEnd();if(MODE.finalNext&&MODE.finalNext(B,nextQ))return;return nextQ();}
  if(B.kind==="gym"&&B.err>B.maxErr)return lose();
  if(B.ehp<=0)return win();
  if(S.hp<=0)return lose();
@@ -300,6 +315,7 @@ function win(){
  if(k==="gym"){const first=!S.badges.includes(B.ch);if(first)S.badges.push(B.ch);S.hp=100;
   txt=first?`${esc(CH[B.ch].leader)}: „Stark!“ Du erhältst ${esc(W.badgeOne)} <b>${B.ch}: ${esc(CH[B.ch].t)}</b>. ${esc(W.unlockTxt)}${S.badges.length===NCH?` Alle ${NCH} ${esc(W.badges)} – die Klausur-Simulation wartet!`:""}`:"Revanche gewonnen. Sitzt weiterhin!";}
  if(k==="review")txt="Wiederholung geschafft! Jede Frage braucht weiterhin zwei richtige Antworten in Folge.";
+ if(MODE.winTxt)txt=MODE.winTxt(B,txt)||txt;
  MODE.bWin&&MODE.bWin(B);sfx("win");
  const bonus=k==="gym"?40:k==="review"?10:(B.mon&&B.mon.shiny?20:5);S.coins+=bonus;txt+=` <span class="coinw">+${bonus} 🪙</span>`;checkAch();
  save();qb(`<p class="qtext">${txt}</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);$("ok").onclick=()=>endB("win");$("ok").focus();
@@ -308,7 +324,7 @@ function lose(){sfx("lose");
  if(B.kind==="gym"){S.hp=100;save();
   qb(`<p class="qtext">${esc(CH[B.ch].leader)}: „Zwei Fehler – das reicht heute nicht.“ Die falschen Fragen sind wieder offen. Übe sie und komm zurück, sobald wieder alles sitzt.</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);
   $("ok").onclick=()=>endB("lose");$("ok").focus();return;}
- qb(`<p class="qtext">${esc(W.loseTxt)} Die Erklärungen oben sind nicht verloren: Die offenen Fragen kommen bald wieder.</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);
+ qb(`<p class="qtext">${MODE.loseTxt?MODE.loseTxt(B):esc(W.loseTxt)} Die Erklärungen oben sind nicht verloren: Die offenen Fragen kommen bald wieder.</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);
  $("ok").onclick=()=>{S.hp=100;MODE.respawn&&MODE.respawn();endB("lose");};$("ok").focus();
 }
 function endB(res){const kind=B&&B.kind,ch=B&&B.ch;B=null;$("battle").hidden=true;$("world").hidden=false;save();hud();MODE.bEnd&&MODE.bEnd(res||"run",kind,ch);
@@ -363,6 +379,7 @@ function openDex(ch){dexCh=ch||dexCh;
  modal("Lernbuch",`<div class="tabs">${CH.slice(1).map(k=>`<button class="tab${k.n===dexCh?" on":""}" data-c="${k.n}">${k.n}</button>`).join("")}</div>
  <div class="dexhead"><canvas id="dexc" width="168" height="168"></canvas><div><h3 style="margin:0">Kapitel ${c.n}: ${esc(c.t)}</h3><p style="margin:0;color:var(--muted)">${esc(c.zone)} · gemeistert ${m}/${n}</p></div></div>
  ${lesOf(dexCh).map(l=>{const [a,b]=lesM(l.id);return isL(l.id)?`<div class="row"><div><b>Lektion ${l.id}</b> · ${esc(l.title)}</div><div class="bar"><i style="width:${b?a/b*100:0}%"></i></div><button class="btn" data-l="${l.id}">Lesen</button></div>`:`<div class="row lock"><div><b>Lektion ${l.id}</b> · ${esc(l.title)}</div><div class="dim">noch nicht gelernt</div><span>🔒</span></div>`;}).join("")}
+ ${codeLes(dexCh).length?`<h3 style="margin:14px 0 4px">Code-Lektionen</h3>${codeLes(dexCh).map(l=>{const [a,b]=lesM(l.id);return isL(l.id)?`<div class="row"><div><b>${esc(l.title)}</b></div><div class="bar"><i style="width:${b?a/b*100:0}%"></i></div><button class="btn" data-l="${l.id}">Lesen</button></div>`:`<div class="row lock"><div><b>${esc(l.title)}</b></div><div class="dim">in der Code-Werkstatt</div><span>🔒</span></div>`;}).join("")}`:""}
  <p class="dim" style="margin-top:10px">Neue Lektionen gibt es bei: ${esc(W.tutor)} in Kapitel ${c.n}, sobald die Fragen zur vorigen Lektion sitzen.</p>`);
  drawMon($("dexc"),c.mon,false);
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>openDex(+b.dataset.c));
@@ -385,11 +402,11 @@ function openProg(){
  const r=reife();
  const rows=CH.slice(1).map(c=>{const [m,n]=mastery(c.n);const weak=chQ(c.n).filter(q=>S.st[q.id]&&S.st[q.id].r===0).slice(0,3),due=chQ(c.n).filter(isDue).length;
   const ls=lesOf(c.n);return `<div class="row"><div><b>${c.n}. ${esc(c.t)}</b>${S.badges.includes(c.n)?" ✓ "+esc(W.badge):""}<br><span class="dim">Lektionen ${ls.filter(l=>isL(l.id)).length}/${ls.length}${due?` · ${due} fällig`:""}</span>${weak.length?`<ul class="weak">${weak.map(q=>`<li>${esc(q.q.length>80?q.q.slice(0,78)+"…":q.q)}</li>`).join("")}</ul>`:""}</div><div class="bar"><i style="width:${m/n*100}%"></i></div><div class="num">${m}/${n}</div></div>`;}).join("");
- const tot=QS.filter(isM).length,wr=Object.values(S.st).reduce((a,s)=>a+s.w,0),rt=Object.values(S.st).reduce((a,s)=>a+s.c,0);
+ const tot=XQS.filter(isM).length,wr=Object.values(S.st).reduce((a,s)=>a+s.w,0),rt=Object.values(S.st).reduce((a,s)=>a+s.c,0);
  const crow=WSX.map(x=>{const d=x.tasks.filter(tDone).length;return `<div class="row"><div><b>Code-Werkstatt</b> · ${esc(x.title)}<br><span class="dim">Kapitel ${x.ch}</span></div><div class="bar"><i style="width:${d/x.tasks.length*100}%"></i></div><div class="num">${d}/${x.tasks.length}</div></div>`;}).join("");
  const sims=S.sims.slice(-5).reverse().map(x=>`<li>${new Date(x.t).toLocaleDateString("de-DE")}: ${Math.round(x.p*100)} % ${x.pass?"✓ bestanden":"✗"}</li>`).join("");
  modal("Fortschritt",`<div class="mk" style="margin-bottom:10px"><b>Klausurreife: ${r.pct} %</b>${r.ready?" – <b>klausurreif ✓</b>":""}<br>Frisch gemeistert: ${Math.round(r.fresh*100)} % des Stoffs (Ziel ≥ 90 %) · beste Klausur-Simulation der letzten ${PASS.days} Tage: ${r.best?Math.round(r.best*100)+" %":"noch keine"} (Ziel ≥ 85 %, jedes Kapitel ≥ 70 %)${sims?`<ul class="weak">${sims}</ul>`:""}</div>
- <p style="margin:0 0 8px"><b>${tot}/${QS.length}</b> Fragen gemeistert · ${S.badges.length}/${NCH} ${esc(W.badges)} · ${rt} richtige, ${wr} falsche Antworten</p>${rows}${crow}
+ <p style="margin:0 0 8px"><b>${tot}/${XQS.length}</b> Klausurfragen gemeistert · ${S.badges.length}/${NCH} ${esc(W.badges)} · ${rt} richtige, ${wr} falsche Antworten</p>${rows}${crow}
  <div class="acts"><button class="btn" id="rst">Spielstand zurücksetzen</button></div><p style="font-size:13px;color:var(--muted)">Der Spielstand liegt nur in diesem Browser.</p>`);
  $("rst").onclick=()=>{const b=$("rst");if(b.dataset.s){S=JSON.parse(JSON.stringify(DEF));MODE.reset&&MODE.reset();save();hud();closeM();intro();}else{b.dataset.s=1;b.textContent="Wirklich alles löschen?";}};
 }
@@ -400,7 +417,7 @@ $("bProg").onclick=openProg;
 const held=[];
 const KM={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r",W:"u",S:"d",A:"l",D:"r"};
 const busy=()=>!!(B||D||!$("modal").hidden);
-function A(){if(!$("modal").hidden)return;if(B){const b=$("nx")||$("ok")||$("go");if(b)b.click();return;}if(D){if(D.i===D.lines.length-1&&D.choices){const f=$("dch").querySelector("button");f&&f.click();}else advD();return;}MODE.A&&MODE.A();}
+function A(){if(!$("modal").hidden)return;if(B){const b=$("nx")||$("ok")||$("go")||document.querySelector("#qbox .btn.pri:not(:disabled)");if(b)b.click();return;}if(D){if(D.i===D.lines.length-1&&D.choices){const f=$("dch").querySelector("button");f&&f.click();}else advD();return;}MODE.A&&MODE.A();}
 function Bk(){if(!$("modal").hidden)return closeM();if(D){if(D.choices&&D.i===D.lines.length-1){closeD();}else advD();return;}MODE.Bk&&MODE.Bk();}
 addEventListener("keydown",e=>{
  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;

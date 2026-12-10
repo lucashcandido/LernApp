@@ -146,7 +146,7 @@ function seq(str){const out=[];let last=null;str.trim().split(/\s+/).forEach(x=>
 const PARSED={};Object.entries(TRACKS).forEach(([k,t])=>PARSED[k]={bpm:t.bpm,lead:seq(t.lead),bass:seq(t.bass),drum:t.drum.trim().split(/\s+/)});
 let mus={name:null,step:0,next:0,timer:null,master:null,noise:null};
 function musicOn(){return S.music!==false;}
-function wantedTrack(){if(!musicOn()||document.hidden)return null;if(B)return B.kind==="blitz"?"blitz":B.kind==="final"?"final":"battle";return TRACKS[MODE&&MODE.id]?MODE.id:"rpg";}
+function wantedTrack(){if(!musicOn()||document.hidden)return null;if(MODE&&MODE.track)return MODE.track();if(B)return B.kind==="blitz"?"blitz":B.kind==="final"?"final":"battle";return TRACKS[MODE&&MODE.id]?MODE.id:"rpg";}
 function musEnsure(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){return false;}
  if(!mus.master){mus.master=AC.createGain();mus.master.gain.value=.55;mus.master.connect(AC.destination);
   const len=AC.sampleRate*.3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;mus.noise=buf;}return true;}
