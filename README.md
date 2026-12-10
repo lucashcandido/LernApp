@@ -65,7 +65,7 @@ Introduction to Computer Science (IU, DLBCSICS01) nutzt dieselbe Monster-RPG-Eng
 * **Auswahl** (Multiple Choice, teils als Wahr/Falsch-Prüfung einer einzelnen Antwort)
 * **Zahl** (Rechenaufgaben, oft mit Zufallszahlen)
 * **Eingabe** (`eingabe(...)` in `courses/<kurs>/extra.js`): kurzer Begriff, wird sofort geprüft
-* **Freitext** (`frei(...)`): Erklärungen, Herleitungen, SQL. In der Artifact-Version auf claude.ai bewertet **Claude** die Antwort anhand der Kernpunkte (alle müssen erfüllt sein). Auf GitHub Pages oder lokal gibt es keinen Zugang zu Claude – dann hakst du die Kernpunkte selbst ab. In der Klausur-Simulation kommen Freitextfragen nur vor, wenn Claude bewerten kann.
+* **Freitext** (`frei(...)`): Erklärungen, Herleitungen, SQL. In der Artifact-Version auf claude.ai bewertet **Claude** die Antwort anhand der Kernpunkte (alle müssen erfüllt sein). Auf GitHub Pages oder lokal bewertet Claude, wenn du im Startmenü unter **Claude-Bewertung** einen eigenen Anthropic-API-Key einträgst (wird nur im Browser gespeichert, Abrechnung über die API, nicht über das Claude-Abo). Ohne Key hakst du die Kernpunkte selbst ab. In der Klausur-Simulation kommen Freitextfragen nur vor, wenn Claude bewerten kann.
 
 ## Ordner prüfen
 

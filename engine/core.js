@@ -186,7 +186,9 @@ const normT=s=>String(s).toLowerCase().normalize("NFC").replace(/ä/g,"ae").repl
 const checkTxt=(v,q)=>q.acc.some(a=>a instanceof RegExp?a.test(v.trim()):normT(a)===normT(v));
 // Freitext (t:"o"): Claude bewertet anhand von Kernpunkten; ohne Claude (z. B. GitHub Pages) bewertest du dich selbst.
 let SAMPLE=null;
-try{if(window.claude&&window.claude.use)window.claude.use("sample").then(x=>{SAMPLE=x||null;}).catch(()=>{});}catch(e){}
+const apiSample=()=>typeof apiKey==="function"&&apiKey()?{via:"api",json:p=>apiAsk(p)}:null;
+try{if(window.claude&&window.claude.use)window.claude.use("sample").then(x=>{SAMPLE=x||null;}).catch(()=>{});else SAMPLE=apiSample();}catch(e){}
+window.onKeyChange=()=>{if(!(SAMPLE&&SAMPLE.via!=="api"))SAMPLE=apiSample();};
 async function gradeClaude(q,text){
  const prompt=`Du bist ein strenger, fairer Korrektor für die Uni-Klausur „${CO.title}“. Bewerte die Antwort eines Studenten.
 
@@ -211,13 +213,14 @@ Antworte NUR mit JSON in genau dieser Form:
  return {ok,by:"claude",fb:`<p><b>Claude:</b> ${esc(r.feedback||"")}</p><ul class="pts">${q.pts.map((p,i)=>`<li class="${got.includes(i+1)?"y":"n"}">${got.includes(i+1)?"✓":"✗"} ${esc(p)}</li>`).join("")}</ul>`};
 }
 function gradeSelf(q,text){return new Promise(res=>{
- $("fb").innerHTML=`<div class="feed"><strong>Selbst bewerten</strong>Claude ist hier nicht erreichbar (nur in der Artifact-Version auf claude.ai). Vergleiche ehrlich: Welche Kernpunkte stehen in deiner Antwort?<ul class="pts sel">${q.pts.map((p,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(p)}</label></li>`).join("")}</ul><details><summary>Musterlösung</summary><p>${esc(q.model)}</p></details></div><div class="acts"><button class="btn pri" id="sx">Bewertung abschicken</button></div>`;
+ $("fb").innerHTML=`<div class="feed"><strong>Selbst bewerten</strong>Claude ist hier nicht verbunden. <button type="button" class="btn" id="kset" style="padding:2px 10px;min-height:0">🔑 Claude-Bewertung einrichten</button><br>Vergleiche ehrlich: Welche Kernpunkte stehen in deiner Antwort?<ul class="pts sel">${q.pts.map((p,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(p)}</label></li>`).join("")}</ul><details><summary>Musterlösung</summary><p>${esc(q.model)}</p></details></div><div class="acts"><button class="btn pri" id="sx">Bewertung abschicken</button></div>`;
+ if($("kset"))$("kset").onclick=()=>{modal("Claude-Bewertung","");keyPanel($("mb"),closeM);};
  $("sx").onclick=()=>{const got=[...document.querySelectorAll(".pts.sel input")].filter(x=>x.checked).map(x=>+x.dataset.i);
   res({ok:got.length===q.pts.length,by:"self",fb:`<ul class="pts">${q.pts.map((p,i)=>`<li class="${got.includes(i)?"y":"n"}">${got.includes(i)?"✓":"✗"} ${esc(p)}</li>`).join("")}</ul>`});};
  $("sx").focus();});}
 async function grade(q,text){
  if(SAMPLE){try{return await gradeClaude(q,text);}catch(e){
-  if(e&&e.code==="not_granted")SAMPLE=null;
+  if(e&&e.code==="not_granted")SAMPLE=null;if(e&&e.code==="API-Key ungültig"){try{localStorage.removeItem("lernapp-claude-key");}catch(x){}SAMPLE=null;}
   $("fb").innerHTML=`<p class="dim">Claude konnte gerade nicht bewerten (${esc(e&&e.code||"Fehler")}). Du bewertest dich diesmal selbst.</p>`;}}
  return gradeSelf(q,text);}
 function startB(cfg){

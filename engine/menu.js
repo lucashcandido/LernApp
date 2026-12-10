@@ -72,6 +72,7 @@ q("mStart").onclick=()=>start(COURSES[sel]);
 q("mPrev").onclick=()=>move(-1);q("mNext").onclick=()=>move(1);
 q("mHelp").onclick=()=>{q("scan").hidden=false;q("scanBody").innerHTML=HELP;q("scanTitle").textContent="So funktioniert die LernApp";};
 q("mScan").onclick=()=>refresh();
+q("mKey").onclick=()=>{q("scan").hidden=false;q("scanTitle").textContent="Claude-Bewertung";keyPanel(q("scanBody"));};
 q("scanClose").onclick=()=>q("scan").hidden=true;
 
 const HELP=`<p>Jeder Kurs ist eine eigene Pixelwelt: ein Gebiet pro Kapitel, in jedem Gebiet erklärt eine Tutorin den Stoff in kurzen Lektionen, danach fragen dich die Monster im Gras ab.</p>
@@ -183,3 +184,29 @@ function promptText(){
 const h=location.hash.slice(1),c0=COURSES.find(c=>c.id===h);
 if(c0)start(c0);else{q("menu").hidden=false;render();}
 })();
+
+// ===== Claude-Bewertung außerhalb von claude.ai (GitHub Pages, lokal): eigener API-Key =====
+const KEYK="lernapp-claude-key";
+function apiKey(){try{return localStorage.getItem(KEYK)||"";}catch(e){return "";}}
+async function apiAsk(prompt,key){
+ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key||apiKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+  body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:700,messages:[{role:"user",content:prompt}]})});
+ if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(e){}const e=new Error(m||("HTTP "+r.status));e.code=r.status===401?"API-Key ungültig":r.status===429?"Limit erreicht":r.status===400&&/credit/i.test(m)?"kein Guthaben":"HTTP "+r.status;throw e;}
+ const j=await r.json();const t=(j.content||[]).map(c=>c.text||"").join("");const m=t.match(/\{[\s\S]*\}/);
+ if(!m){const e=new Error("parse");e.code="Antwort unlesbar";throw e;}return JSON.parse(m[0]);}
+function keyPanel(el,done){const k=apiKey(),inClaude=!!(window.claude&&window.claude.use);
+ const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+ el.innerHTML=`<p>In der Artifact-Version auf claude.ai bewertet Claude deine Freitext-Antworten automatisch. ${inClaude?"<b>Du bist gerade dort – hier ist nichts zu tun.</b>":"Hier (GitHub Pages oder lokal) geht das nur mit einem <b>eigenen API-Key</b> von Anthropic."}</p>
+ <ul><li>Den Key bekommst du in der <b>Anthropic Console</b> (console.anthropic.com → API Keys). Die API wird <b>separat vom Claude-Abo</b> abgerechnet. Eine Bewertung kostet grob unter einem Cent.</li>
+ <li>Lege dort am besten ein <b>Ausgabenlimit</b> fest und nutze einen eigenen Key nur für die LernApp.</li>
+ <li>Der Key bleibt <b>nur in diesem Browser</b> gespeichert und wird nur an api.anthropic.com geschickt – nie ins Repo. Auf fremden oder geteilten Rechnern bitte nicht eintragen.</li></ul>
+ <p>Status: <b id="kst">${k?"Key gespeichert (…"+e(k.slice(-4))+")":"kein Key gespeichert"}</b></p>
+ <input id="kin" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:100%;font:15px ui-monospace,Menlo,monospace;padding:8px;border-radius:8px;border:2px solid #3a4a7a;background:#fff;color:#1b1c1f">
+ <div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mbtn btn" id="ksave">Speichern & testen</button>${k?`<button class="mbtn btn" id="kdel">Key entfernen</button>`:""}${done?`<button class="mbtn btn" id="kok">Fertig</button>`:""}</div><p id="kmsg"></p>`;
+ const msg=t=>el.querySelector("#kmsg").innerHTML=t;
+ el.querySelector("#ksave").onclick=async()=>{const v=el.querySelector("#kin").value.trim()||k;if(!v)return msg("Bitte einen Key eintragen.");
+  msg("Teste …");try{await apiAsk('Antworte nur mit diesem JSON: {"ok":true}',v);try{localStorage.setItem(KEYK,v);}catch(x){}msg("✓ Funktioniert! Freitext-Antworten bewertet ab jetzt Claude. (Eine bereits offene Frage noch nicht.)");
+   el.querySelector("#kst").textContent="Key gespeichert (…"+v.slice(-4)+")";if(window.onKeyChange)onKeyChange();}
+  catch(x){msg("✗ Test fehlgeschlagen: "+e(x.code||x.message)+(x.message&&x.code!==x.message?" – "+e(x.message):"")+". Der Key wurde nicht gespeichert.");}};
+ if(el.querySelector("#kdel"))el.querySelector("#kdel").onclick=()=>{try{localStorage.removeItem(KEYK);}catch(x){}if(window.onKeyChange)onKeyChange();keyPanel(el,done);};
+ if(el.querySelector("#kok"))el.querySelector("#kok").onclick=done;}
