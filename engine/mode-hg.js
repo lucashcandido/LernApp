@@ -3,7 +3,7 @@
 // Team, Level, Entwicklungen, Typen, Trainer, Tag und Nacht, Lerngear, Minispiele, Liga = Klausur-Simulation.
 // Die Lernregeln aus core.js gelten unverändert: Jede Aktion im Kampf ist eine echte Frage.
 window.MODE=(()=>{
-const T=16,VW=15,VH=11,cv=$("cv"),cx=cv.getContext("2d");cx.imageSmoothingEnabled=false;
+const T=16,cv=$("cv"),cx=cv.getContext("2d");let VW=15,VH=11;cx.imageSmoothingEnabled=false;
 const DIRS={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},OPP={u:"d",d:"u",l:"r",r:"l"};
 const SP=HG.SP,MV=HG.MOVES,TY=HG.TYPES;
 let G=null;// Spielzustand (S.m.hg)
@@ -61,7 +61,7 @@ function bldAt(x,y){return (map.buildings||[]).find(b=>b.dx===x&&b.y+b.h-1===y);
 function look(l){return typeof l==="string"?HGS.LOOK[l]||HGS.LOOK.youngster:l;}
 function draw(tm){
  const px=P.mv?P.fx+(P.x-P.fx)*P.t:P.x,py=P.mv?P.fy+(P.y-P.fy)*P.t:P.y,jumpY=P.jump?Math.sin(Math.PI*P.t)*8:0;
- const ox=Math.round(Math.max(Math.min(0,(map.w*T-VW*T)/2),Math.min(px*T-(VW*T-T)/2,map.w*T-VW*T))),oy=Math.round(Math.max(Math.min(0,(map.h*T-VH*T)/2),Math.min(py*T-(VH*T-T)/2,map.h*T-VH*T)));
+ const CW=cv.width,CH_=cv.height,ox=Math.round(Math.max(Math.min(0,(map.w*T-CW)/2),Math.min(px*T-(CW-T)/2,map.w*T-CW))),oy=Math.round(Math.max(Math.min(0,(map.h*T-CH_)/2),Math.min(py*T-(CH_-T)/2,map.h*T-CH_)));
  R(0,0,cv.width,cv.height,map.env==="cave"?"#1d1610":map.env==="in"?"#1d1a26":"#2f7d3a");
  const env={night:isNight()&&map.env==="out",cave:map.env==="cave"};
  const x1=Math.floor(ox/T),y1=Math.floor(oy/T);
@@ -399,7 +399,8 @@ function teamMenu(B,go,forced){const h=B.hg;
 // Kampfbühne
 let bc=null,bg=null;
 function bStart(B){
- const ar=document.querySelector("#battle .arena");if(!bc){bc=document.createElement("canvas");bc.id="hgc";bc.width=240;bc.height=150;ar.prepend(bc);}bg=bc.getContext("2d");bg.imageSmoothingEnabled=false;
+ const ar=document.querySelector("#battle .arena");if(!bc){bc=document.createElement("canvas");bc.id="hgc";ar.prepend(bc);}
+ requestAnimationFrame(()=>{const r=ar.clientWidth/Math.max(1,ar.clientHeight);bc.height=150;bc.width=Math.max(200,Math.min(520,Math.round(150*r)));bg=bc.getContext("2d");bg.imageSmoothingEnabled=false;});bc.height=150;bc.width=240;bg=bc.getContext("2d");bg.imageSmoothingEnabled=false;
  if(!B.hg){// Kern-Kämpfe: Arena, Liga, Wiederholung, Blitzrunde
   const L=B.kind==="gym"?HG.GYM[B.ch]:null;
   if(B.kind==="gym")B.hg={foes:teamOf(L),fi:0,me:G.team.indexOf(lead()),ms:{},fs:{},shownHp:1,gymL:L,leader:CH[B.ch].leader};
@@ -419,19 +420,19 @@ function bBars(B){const h=B.hg;if(!h)return;const m=me(B)||lead(),f=foe(B);
  let fp=h.gymL?h.shownHp*100:h.liga||h.core?Math.max(0,B.ehp/B.hits*100):f.hp/stat(f).hp*100;$("eh").style.width=fp+"%";$("eh").className=fp<25?"low":fp<55?"mid":"";
  $("pn").textContent=spName(m);const mp=m.hp/stat(m).hp*100;$("ph").style.width=mp+"%";$("ph").className=mp<25?"low":mp<55?"mid":"";
  $("pl").textContent=B.kind==="gym"?`Lv ${m.lv} · KP ${m.hp}/${stat(m).hp} · Fehler ${B.err}/${B.maxErr}`:B.kind==="final"?`Frage ${Math.min(B.list.length,B.ans.length+(B.cur?1:0))}/${B.list.length}`:`Lv ${m.lv} · KP ${m.hp}/${stat(m).hp}${m.st?" · "+{poison:"GIF",conf:"VER",sleep:"SLF"}[m.st]:""}`;}
-function bFrame(dt,tm){if(!B||!B.hg||!bg)return;const h=B.hg,W=240,Hh=150,now=performance.now();
+function bFrame(dt,tm){if(!B||!B.hg||!bg)return;const h=B.hg,W=bc.width,Hh=150,now=performance.now(),FX=Math.round(W*.62),PX=Math.round(W*.1);
  HGS.battleBg(bg,W,Hh,B.kind==="gym"?"gym":B.kind==="final"?"liga":map.env==="cave"?"cave":map.env==="in"?"indoor":"grass",isNight()&&map.env==="out");
  const f=foe(B),m=me(B)||lead();
  // Gegner
- const fe=Math.min(1,(now-(h.enter||0))/450),fx=150+(1-fe)*120,fy=14;
- if(h.tr&&!h.introDone||h.gymL&&!B.cur&&B.ehp===B.hits||h.liga&&!B.cur&&!B.ans.length){const L=h.tr?look(h.tr.look):h.gymL?h.gymL.look:HG.LIGA[h.fi].look;bg.save();bg.translate(170,10);bg.scale(3,3);HGS.person(bg,0,0,"d",0,look(L));bg.restore();}
+ const fe=Math.min(1,(now-(h.enter||0))/450),fx=FX+(1-fe)*120,fy=14;
+ if(h.tr&&!h.introDone||h.gymL&&!B.cur&&B.ehp===B.hits||h.liga&&!B.cur&&!B.ans.length){const L=h.tr?look(h.tr.look):h.gymL?h.gymL.look:HG.LIGA[h.fi].look;bg.save();bg.translate(FX+20,10);bg.scale(3,3);HGS.person(bg,0,0,"d",0,look(L));bg.restore();}
  else if(f){const caughtA=h.catching||h.caught;
-  if(caughtA){const t=(now-(h.wobble||h.throwT||0));const w=t<500?Math.sin(t/40)*.35*(1-t/500):0;bg.save();bg.translate(182,62);bg.rotate(w);bg.fillStyle="#2f6bd6";bg.beginPath();bg.arc(0,0,9,Math.PI,0);bg.fill();bg.fillStyle="#f4f1ea";bg.beginPath();bg.arc(0,0,9,0,Math.PI);bg.fill();bg.fillStyle="#f2c230";bg.fillRect(-9,-1.5,18,3);bg.fillStyle="#fff";bg.fillRect(-2,-2,4,4);bg.restore();
-   if(h.caught){bg.fillStyle="#f2c230";for(let i=0;i<3;i++)bg.fillRect(170+i*12,40-((now/8+i*20)%20),3,3);}}
+  if(caughtA){const t=(now-(h.wobble||h.throwT||0));const w=t<500?Math.sin(t/40)*.35*(1-t/500):0;bg.save();bg.translate(FX+32,62);bg.rotate(w);bg.fillStyle="#2f6bd6";bg.beginPath();bg.arc(0,0,9,Math.PI,0);bg.fill();bg.fillStyle="#f4f1ea";bg.beginPath();bg.arc(0,0,9,0,Math.PI);bg.fill();bg.fillStyle="#f2c230";bg.fillRect(-9,-1.5,18,3);bg.fillStyle="#fff";bg.fillRect(-2,-2,4,4);bg.restore();
+   if(h.caught){bg.fillStyle="#f2c230";for(let i=0;i<3;i++)bg.fillRect(FX+20+i*12,40-((now/8+i*20)%20),3,3);}}
   else{const faint=!alive(f)&&B.ehp<=0;const sh=h.flash==="foe"&&now%200<100;if(h.flash==="foe"&&!h.flashT)h.flashT=now;if(h.flashT&&now-h.flashT>600){h.flash=null;h.flashT=0;}
    const b=Math.sin(now/400)*1.5;if(!sh)HGS.drawMon(bg,SP[f.sp],fx,fy+b+(faint?20:0),64,{shiny:f.shiny,alpha:faint?.3:1});}}
  // Spieler-Monster (Rücken)
- const me_=Math.min(1,(now-(h.enterMe||0))/450),mx=24-(1-me_)*120;
+ const me_=Math.min(1,(now-(h.enterMe||0))/450),mx=PX-(1-me_)*120;
  if(m){const sh=h.flash==="me"&&now%200<100;if(h.flash==="me"&&!h.flashT2)h.flashT2=now;if(h.flashT2&&now-h.flashT2>600){h.flash=null;h.flashT2=0;}
   if(!sh)HGS.drawMon(bg,SP[m.sp],mx,64+Math.sin(now/500),84,{back:true,shiny:m.shiny,alpha:alive(m)?1:.3});}
 }
@@ -568,7 +569,11 @@ function frame(dt,tm){
  (map.npcs||[]).forEach(n=>{const s=npcState[map.id+":"+n.id];if(s&&s.mv){s.t=(s.t||0)+dt/180;if(s.t>=1){s.mv=0;}}});
  draw(tm);}
 
-function init(){
+function fit(){const sc=document.querySelector(".screen");if(!sc)return;const w=sc.clientWidth,h=sc.clientHeight;if(!w||!h)return;
+ const ts=Math.max(26,Math.min(46,Math.min(w,h)/12));let cw=Math.min(640,Math.round(w/ts*16)),ch=Math.min(420,Math.round(h/ts*16));
+ if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;cx.imageSmoothingEnabled=false;}VW=Math.ceil(cw/T);VH=Math.ceil(ch/T);}
+addEventListener("resize",()=>{fit();if(map)draw(performance.now());});
+function init(){fit();setTimeout(fit,50);
  if(!S.m.hg){S.m.hg={map:HG.START.map,x:HG.START.x,y:HG.START.y,dir:"d",team:[],box:[],bag:{},flags:{},dex:{seen:{},caught:{}},visited:[],towns:[],ret:{},taken:{},roam:{},lastCenter:{map:"datenbach-home",x:5,y:5},best:0,streak:0,isNew:1};}
  G=S.m.hg;S.intro=true;
  const id=HG.MAPS[G.map]?G.map:HG.START.map;load(id,G.x,G.y,G.dir,true);

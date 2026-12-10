@@ -221,7 +221,7 @@ async function grade(q,text){
   $("fb").innerHTML=`<p class="dim">Claude konnte gerade nicht bewerten (${esc(e&&e.code||"Fehler")}). Du bewertest dich diesmal selbst.</p>`;}}
  return gradeSelf(q,text);}
 function startB(cfg){
- B=Object.assign({ehp:cfg.hits,asked:new Set(),lock:false,err:0},cfg);
+ B=Object.assign({ehp:cfg.hits,asked:new Set(),lock:false,err:0},cfg);document.body.classList.add("inb");
  MODE.stop&&MODE.stop();
  $("world").hidden=true;$("battle").hidden=false;
  $("en").textContent=B.title;$("el").textContent=B.sub||("Lv "+B.lv);$("pn").textContent=STARTER.name;
@@ -327,7 +327,7 @@ function lose(){sfx("lose");
  qb(`<p class="qtext">${MODE.loseTxt?MODE.loseTxt(B):esc(W.loseTxt)} Die Erklärungen oben sind nicht verloren: Die offenen Fragen kommen bald wieder.</p><div class="acts"><button class="btn pri" id="ok">Weiter</button></div>`);
  $("ok").onclick=()=>{S.hp=100;MODE.respawn&&MODE.respawn();endB("lose");};$("ok").focus();
 }
-function endB(res){const kind=B&&B.kind,ch=B&&B.ch;B=null;$("battle").hidden=true;$("world").hidden=false;save();hud();MODE.bEnd&&MODE.bEnd(res||"run",kind,ch);
+function endB(res){const kind=B&&B.kind,ch=B&&B.ch;B=null;document.body.classList.remove("inb");$("battle").hidden=true;$("world").hidden=false;save();hud();MODE.bEnd&&MODE.bEnd(res||"run",kind,ch);
  const z=MODE.curCh?MODE.curCh():0;
  if(z>=1&&z<=NCH&&readyNext(z)&&lastL(z)){const nx=nextL(z);say(`${esc(W.tutor)} ruft: „Alle Fragen zu Lektion ${lastL(z).id} sitzen! Hier kommt <b>Lektion ${nx.id}: ${esc(nx.title)}</b>.“`,null,[["Lektion starten",()=>teach(nx.id)],["Später",null]]);}
  else if(z>=1&&z<=NCH&&!nextL(z)&&mastery(z)[0]===mastery(z)[1]&&!S.badges.includes(z)){const cx_=codeFor(z);say(cx_&&!exDone(cx_.id)?`Alle ${mastery(z)[1]} Fragen zu ${esc(CH[z].t)} sitzen! Jetzt fehlt nur noch die Code-Werkstatt (${esc(cx_.title)}).`:`Alle ${mastery(z)[1]} Fragen zu ${esc(CH[z].t)} sitzen. ${esc(W.gymOf(CH[z]))} ist offen!`);}}
@@ -412,6 +412,7 @@ function openProg(){
 }
 $("bDex").onclick=()=>openDex(Math.min(NCH,Math.max(1,MODE.curCh?MODE.curCh():1)));
 $("bProg").onclick=openProg;
+if($("bFull"))$("bFull").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
 
 // ===== Eingabe & Schleife =====
 const held=[];

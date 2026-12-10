@@ -240,6 +240,36 @@ body.mode-mario .help{color:#3a2a5a}body.mode-mario .pill{background:#8e8a99}
 body.mode-kart .shell{border-radius:40px 40px 70px 70px;background:linear-gradient(160deg,#4a4d57,#2c2e35 50%,#18191d)}
 body.mode-kart .round{background:#2f8f5b;box-shadow:0 4px 0 #1b5c39}body.mode-kart #bB{background:#e8b04a;box-shadow:0 4px 0 #8a5a12}
 body.mode-kart .help{color:#cfd3dd}
+/* ===== Vollbild: kein Gerät mehr drumherum ===== */
+#game{position:fixed;inset:0;background:#000;z-index:1}
+#game[hidden]{display:none}
+#game .shell{position:absolute;inset:0;max-width:none;margin:0;border-radius:0;padding:0;background:#000;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+#game .top{position:absolute;top:0;left:0;right:0;z-index:4;padding:6px 12px 14px;padding-right:min(430px,48vw);background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
+#game .top>*{pointer-events:auto}#game .top h1{font-size:12px;text-shadow:none}
+#game #lvl{font-size:9px;gap:10px}
+#game .screen{flex:1;min-height:0;padding:0;border-radius:0;background:#000;box-shadow:none;position:relative}
+#game .world{position:absolute;inset:0;border-radius:0;background:#000}
+#game #cv{width:100%;height:100%;object-fit:contain}
+#game #battle{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:0;z-index:3}
+#game #battle .arena{flex:0 0 auto;height:min(58vh,70vw)}
+#game #battle .qbox{flex:1;overflow:auto;max-width:980px;width:100%;margin:0 auto;border-top:none}
+#game #battle{background:var(--paper)}
+#hgc{object-fit:fill}
+#game .dialog{left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 16px));bottom:12px;font-size:18px}
+#game #banner{top:auto;bottom:14px;left:14px}
+@media (pointer:coarse){#game .dialog{bottom:210px}#game #banner{bottom:auto;top:118px}}
+#game .help{display:none}
+#game .pad{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none;justify-content:space-between}
+#game .pad>*{pointer-events:auto}
+#game .menu{position:fixed;top:6px;right:8px;z-index:6;gap:6px}
+#game .pill{min-height:34px;padding:0 10px;font-size:8px;background:rgba(30,30,36,.85);border:2px solid rgba(255,255,255,.25)}
+#game .dpad{opacity:.55;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}
+#game .ab{opacity:.75;transform:none}
+#game .round{width:62px;height:62px}
+#game #battle[hidden]{display:none}
+body.inb #game .dpad,body.inb #game .ab,body.inb #game .top,body.inb #game .menu{display:none}
+@media (hover:hover) and (pointer:fine){#game .dpad,#game .ab{display:none}}
+@media (max-width:600px){#game .top{padding-right:12px;padding-top:46px}#game .menu{left:8px;right:8px;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -293,6 +323,7 @@ body.mode-kart .help{color:#cfd3dd}
   <div class="menu">
    <button class="pill" id="bDex">Lernbuch</button>
    <button class="pill" id="bProg">Fortschritt</button>
+   <button class="pill" id="bFull" title="Vollbild an/aus">⛶</button>
    <button class="pill" id="bMenu" onclick="backToMenu()">Menü</button>
   </div>
   <div class="ab">
