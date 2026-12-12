@@ -270,6 +270,53 @@ body.mode-kart .help{color:#cfd3dd}
 body.inb #game .dpad,body.inb #game .ab,body.inb #game .top,body.inb #game .menu{display:none}
 @media (hover:hover) and (pointer:fine){#game .dpad,#game .ab{display:none}}
 @media (max-width:600px){#game .top{padding-right:12px;padding-top:46px}#game .menu{left:8px;right:8px;justify-content:flex-end}}
+
+/* ---- Monster-RPG: Kampf-Infoboxen im Handheld-Stil ---- */
+body.mode-hg .info{background:linear-gradient(180deg,#ffffff 0%,#f1f4f6 55%,#dfe6ea 100%);border:0;border-radius:6px 18px 6px 18px;padding:7px 14px 9px;box-shadow:0 0 0 2.5px #1d2230,0 5px 0 2px rgba(0,0,0,.32),inset 0 -3px 0 rgba(0,0,0,.07);width:min(46%,270px)}
+body.mode-hg .info.p{border-radius:18px 6px 18px 6px}
+body.mode-hg .info b{font-size:clamp(9px,1.7vw,11px);color:#1d2230;text-shadow:0 1px 0 #fff}
+body.mode-hg .info small{display:block;font-weight:700;color:#4a5262;font-size:12.5px}
+body.mode-hg .hp{position:relative;height:9px;margin:5px 0 0 30px;background:#3a4252;border:2px solid #1d2230;border-radius:6px;overflow:visible}
+body.mode-hg .hp::before{content:"KP";position:absolute;left:-31px;top:-4px;font:700 9px/13px "Press Start 2P",monospace;color:#ffd24a;background:#1d2230;border-radius:5px;padding:0 4px}
+body.mode-hg .hp i{border-radius:4px;background:linear-gradient(#8af59a 0 45%,#36c058 45% 100%);transition:width .9s cubic-bezier(.3,.7,.3,1)}
+body.mode-hg .hp i.mid{background:linear-gradient(#ffe27a 0 45%,#e8b01c 45% 100%)}body.mode-hg .hp i.low{background:linear-gradient(#ff8a7a 0 45%,#e0382a 45% 100%)}
+body.mode-hg .xp{height:5px;margin:5px 0 0 30px;background:#3a4252;border:1.5px solid #1d2230;border-radius:4px;overflow:hidden}
+body.mode-hg .xp i{display:block;height:100%;background:linear-gradient(#a8e4ff 0 45%,#3a8ee8 45%);transition:width .9s ease-out}
+body.mode-hg .info.e{animation:hgSlideL .45s cubic-bezier(.2,.8,.3,1)}body.mode-hg .info.p{animation:hgSlideR .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes hgSlideL{from{transform:translateX(-120%)}to{transform:none}}@keyframes hgSlideR{from{transform:translateX(120%)}to{transform:none}}
+
+
+/* ---- Monster-RPG: Dialoge, Menüs, Kampfmenü im Handheld-Stil ---- */
+body.mode-hg .dialog{background:linear-gradient(180deg,#ffffff,#f3f6f8);border:0;border-radius:12px;box-shadow:0 0 0 3px #2a3550,0 0 0 6px #ffffff,0 0 0 8px #2a3550,0 10px 24px rgba(0,0,0,.35);color:#1d2230;padding:14px 22px 16px;font-weight:600}
+body.mode-hg .dialog::before{content:"";position:absolute;inset:4px;border:2px solid #b8d4ec;border-radius:8px;pointer-events:none}
+body.mode-hg .dialog .more{color:#e04a3f;font-size:14px;animation:hgBob .7s ease-in-out infinite;right:16px;bottom:8px}
+@keyframes hgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+body.mode-hg .dialog .choices .btn{border-radius:10px;border-width:2px;box-shadow:0 3px 0 #2a3550}
+body.mode-hg #modal .panel{border:0;border-radius:16px;box-shadow:0 0 0 3px #2a3550,0 0 0 6px #fff,0 0 0 8px #2a3550,0 18px 40px rgba(0,0,0,.45);overflow:hidden;background:linear-gradient(180deg,#fbfcfd,#eef2f5)}
+body.mode-hg #modal .panel .phead{background:linear-gradient(180deg,#3f63c8,#2a46a0);color:#fff;border-bottom:3px solid #1d2a60}
+body.mode-hg #modal .panel .phead h2{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.mode-hg .hgstart{gap:10px}
+body.mode-hg .hgstart .btn{border-radius:14px;border:2px solid #2a3550;box-shadow:0 4px 0 #2a3550;background:linear-gradient(180deg,#fff,#e9eef4);padding:12px 14px;transition:transform .08s,box-shadow .08s}
+body.mode-hg .hgstart .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #2a3550}
+body.mode-hg .hgstart .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2a3550}
+body.mode-hg .hgcard{border:2px solid #2a3550;border-radius:14px;background:linear-gradient(135deg,#ffffff 60%,#e6eef8);box-shadow:0 3px 0 #2a3550}
+body.mode-hg .hgcard canvas{background:radial-gradient(circle at 50% 70%,#dff1d4,#bfe0b0);border:2px solid #2a3550}
+body.mode-hg #game #battle,body.mode-hg #battle{background:linear-gradient(180deg,#f7f9fb,#e4ebf1)!important}body.mode-hg #battle .arena{border-bottom:4px solid #2a3550;box-shadow:0 3px 0 #b8d4ec}body.mode-hg #qbox{background:transparent}
+body.mode-hg .opts.hgm .btn{border-radius:14px;border:2px solid #2a3550;box-shadow:0 4px 0 #2a3550;min-height:56px;font-size:16px;transition:transform .08s,box-shadow .08s}
+body.mode-hg .opts.hgm .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 #2a3550}
+body.mode-hg #hgF{background:linear-gradient(180deg,#ff8a7a,#e0453a);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+body.mode-hg #hgB{background:linear-gradient(180deg,#ffe27a,#e8b01c)}
+body.mode-hg #hgT{background:linear-gradient(180deg,#8af59a,#36b058)}
+body.mode-hg #hgR{background:linear-gradient(180deg,#8ac8ff,#3a86e0);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+body.mode-hg .mvb{border-left:2px solid #2a3550!important;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 45%,#fff) 0%,color-mix(in srgb,var(--tc) 18%,#fff) 55%,#fff 100%)!important;position:relative;overflow:hidden}
+body.mode-hg .mvb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--tc)}
+body.mode-hg .mvb b{padding-left:6px}body.mode-hg .mvb small{padding-left:6px;color:#2a3550!important;font-weight:700!important}
+body.mode-hg #qbox .opts:not(.hgm) .btn{border-radius:12px;border:2px solid #2a3550;box-shadow:0 4px 0 #2a3550;background:linear-gradient(180deg,#fff,#eef2f6)}body.mode-hg #qbox .opts:not(.hgm) .btn:not(:disabled):hover{transform:translateY(-1px)}
+body.mode-hg #qbox .opts .btn.right{background:linear-gradient(180deg,#d8f7e0,#9fe2b2)}body.mode-hg #qbox .opts .btn.wrong{background:linear-gradient(180deg,#fde0dc,#f2a89e)}body.mode-hg #qbox .opts .btn.picked{background:linear-gradient(180deg,#e8eeff,#c8d6ff)}
+body.mode-hg #qbox .btn:focus{outline:3px solid #ffd24a;outline-offset:2px}
+
+body.mode-hg #battle .arena::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(180deg,#0e1018 0 14px,#1d2230 14px 28px);animation:hgWipe .7s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes hgWipe{0%{clip-path:inset(0 0 0 0)}35%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 </style>
 </head>
 <body>
