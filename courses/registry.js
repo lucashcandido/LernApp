@@ -1,7 +1,7 @@
 // ===== Kursliste der LernApp =====
 // known = Dateien aus dem Ordner WiSe2627, aus denen der Kurs schon gebaut ist (Dateiname reicht, Unterordner egal).
 // „Ordner prüfen“ im Startmenü meldet alles andere als neu.
-const BUILD="2026-12-12a";
+const BUILD="2026-12-15a";
 const COURSES=[
  {id:"eml",mode:"hg",genre:"Monster-Abenteuer",title:"Einführung in Maschinelles Lernen",short:"EML",brand:"EMLmon",sym:"ŷ",color:"#c8322b",chapters:11,
   folder:"Einführung in Maschinelles lernen",
@@ -14,6 +14,11 @@ const COURSES=[
   exam:[],
   scripts:["engine/content.js","courses/ics/course.js","courses/ics/data1.js","courses/ics/data2.js","courses/ics/data3.js","courses/ics/data4.js","engine/extra.js","courses/ics/extra.js","engine/hg-sprites.js","courses/ics/hg-data.js","engine/hg-build.js","courses/ics/hg-world.js"],
   known:["001-2023-1016_DLBCSICS01_Course_Book.pdf","DLBCSICS01_Practice_Exam.pdf"]},
+ {id:"im",mode:"hg",genre:"Monster-Abenteuer",title:"Informationsmanagement",short:"IM",brand:"INFOmon",sym:"i",color:"#6a4fb3",chapters:8,
+  folder:"Informationsmanagement",examNote:"Klausur Informationsmanagement (Uni Hamburg) – Fragen aus dem Fragenkatalog",
+  exam:[],
+  scripts:["engine/content.js","courses/im/course.js","courses/im/data1.js","courses/im/data2.js","courses/im/data3.js","courses/im/data4.js","engine/extra.js","courses/im/extra.js","engine/hg-sprites.js","courses/im/hg-data.js","engine/hg-build.js","courses/im/hg-world.js"],
+  known:["IM.2025-26_WiSe.Fragenkatalog (1) (1).pdf","IM.2025-26_WiSe.Fragenkatalog_mit_Zusatzfragen.pdf"]},
  {id:"gdb",mode:"zelda",genre:"Dungeon-Abenteuer",title:"Grundlagen von Datenbanken",short:"GDB",brand:"DBmon",sym:"⋈",color:"#2f6fb8",chapters:10,
   folder:"Grundlagen von Datenbanken",
   exam:[{d:"2027-02-18",l:"Klausur"},{d:"2027-03-18",l:"Zweittermin"}],

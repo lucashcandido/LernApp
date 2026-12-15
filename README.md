@@ -5,6 +5,7 @@ Lernspiele für meine Kurse, jedes nach dem Spielprinzip eines anderen Konsolen-
 | Kurs | Spielprinzip | Ordner | Gebiete | Lektionen | Fragen |
 |---|---|---|---|---|---|
 | Einführung in Maschinelles Lernen (EMLmon) | Monster-RPG | `courses/eml` | 11 + Code-Werkstatt (Übung 2–7) | 35 | 197 |
+| Informationsmanagement (INFOmon) | Monster-RPG | `courses/im` | 8 Kapitel (Fragenkatalog WiSe 25/26) | 24 | 187 |
 | Introduction to Computer Science (CSmon) | Monster-RPG | `courses/ics` | 8 Units (Inhalte auf Englisch) | 37 | 297 |
 | Grundlagen von Datenbanken (DBmon) | Dungeon-Abenteuer | `courses/gdb` | 10 | 41 | 222 |
 | Stochastik 2 (Stochmon) | Jump'n'Run | `courses/sto2` | 4 | 14 | 70 |
