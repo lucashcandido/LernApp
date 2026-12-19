@@ -79,6 +79,7 @@ index.html              Menü + Spielgerät (CSS, HTML)
 engine/menu.js          Startmenü, Kurs laden, Ordner prüfen
 engine/core.js, engine/fun.js          Kern für alle Kurse: Regeln, Fragen, Lektionen, Klausur-Simulation
 engine/mode-*.js        Spielwelten: rpg, zelda (Dungeon), mario (Jump'n'Run), kart (Rennen); Kurs wählt per mode in registry.js
+engine/tex.js   Formeln in LaTeX-Schrift: erkennt Mathe im Text und setzt sie mit KaTeX (vendor/katex, MIT-Lizenz)
 engine/mode-hg.js, engine/hg-sprites.js, engine/hg-build.js   Monster-RPG (EML, ICS): Engine, Grafik, Bausteine für Städte/Routen
 engine/content.js       Bausteine für Kursinhalte: lesson(), les(), mc(), num(), gen()
 courses/registry.js     Kursliste, Klausurtermine, bekannte Quelldateien

@@ -6,6 +6,7 @@
 <title>LernApp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="vendor/katex/katex.min.css" rel="stylesheet">
 <style>
 /* VOICE: verspielt, aber ehrlich – ein Lernspiel, das nicht schummeln lässt
    IDEA: ein Konsolen-Startmenü mit leuchtenden Türmen; jeder Kurs ist eine Spielhülle, darin ein Handheld mit Pixelwelt
@@ -318,6 +319,11 @@ body.mode-hg #qbox .btn:focus{outline:3px solid #ffd24a;outline-offset:2px}
 
 body.mode-hg #battle .arena::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(180deg,#0e1018 0 14px,#1d2230 14px 28px);animation:hgWipe .7s cubic-bezier(.7,0,.3,1) forwards}
 @keyframes hgWipe{0%{clip-path:inset(0 0 0 0)}35%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+/* Formeln in LaTeX-Schrift (KaTeX) */
+.tx .katex{font-size:1.1em;line-height:1.2;white-space:nowrap}
+.f .tx .katex{font-size:1.25em}
+.btn .tx .katex,.opts .tx .katex{font-size:1.05em}
+.tx .katex-html{color:inherit}
 </style>
 </head>
 <body>
@@ -384,6 +390,8 @@ body.mode-hg #battle .arena::after{content:"";position:absolute;inset:0;z-index:
 </main>
 </div>
 <div id="modal" hidden><div class="panel"><div class="phead"><h2 id="mt"></h2><button class="btn" id="mclose">Schließen</button></div><div class="pbody" id="mb"></div></div></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="engine/tex.js?v=2026-12-19c"></script>
 <script src="courses/registry.js"></script>
 <script src="engine/menu.js"></script>
 </body>
