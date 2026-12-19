@@ -13,7 +13,7 @@ async function start(c){
  LS.set("lernapp-last",c.id);
  history.replaceState(null,"","#"+c.id);
  q("menu").hidden=true;q("game").hidden=false;
- try{for(const s of c.scripts)await load(s);await load("engine/core.js");await load("engine/fun.js");await load("engine/mode-"+(c.mode||"rpg")+".js");}
+ try{await load("engine/i18n.js");for(const s of c.scripts)await load(s);await load("engine/core.js");await load("engine/fun.js");await load("engine/mode-"+(c.mode||"rpg")+".js");}
  catch(e){q("game").hidden=true;q("menu").hidden=false;alert(e.message);}
 }
 window.backToMenu=()=>{history.replaceState(null,"",location.pathname+location.search);location.reload();};
@@ -194,19 +194,22 @@ async function apiAsk(prompt,key){
  if(!r.ok){let m="";try{m=(await r.json()).error.message;}catch(e){}const e=new Error(m||("HTTP "+r.status));e.code=r.status===401?"API-Key ungültig":r.status===429?"Limit erreicht":r.status===400&&/credit/i.test(m)?"kein Guthaben":"HTTP "+r.status;throw e;}
  const j=await r.json();const t=(j.content||[]).map(c=>c.text||"").join("");const m=t.match(/\{[\s\S]*\}/);
  if(!m){const e=new Error("parse");e.code="Antwort unlesbar";throw e;}return JSON.parse(m[0]);}
-function keyPanel(el,done){const k=apiKey(),inClaude=!!(window.claude&&window.claude.use);
+function keyPanel(el,done){const k=apiKey(),inClaude=!!(window.claude&&window.claude.use);const T=(de,en)=>(typeof langEN==="function"&&langEN())?en:de;
  const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
- el.innerHTML=`<p>In der Artifact-Version auf claude.ai bewertet Claude deine Freitext-Antworten automatisch. ${inClaude?"<b>Du bist gerade dort – hier ist nichts zu tun.</b>":"Hier (GitHub Pages oder lokal) geht das nur mit einem <b>eigenen API-Key</b> von Anthropic."}</p>
+ el.innerHTML=T(`<p>In der Artifact-Version auf claude.ai bewertet Claude deine Freitext-Antworten automatisch. ${inClaude?"<b>Du bist gerade dort – hier ist nichts zu tun.</b>":"Hier (GitHub Pages oder lokal) geht das nur mit einem <b>eigenen API-Key</b> von Anthropic."}</p>
  <ul><li>Den Key bekommst du in der <b>Anthropic Console</b> (console.anthropic.com → API Keys). Die API wird <b>separat vom Claude-Abo</b> abgerechnet. Eine Bewertung kostet grob unter einem Cent.</li>
  <li>Lege dort am besten ein <b>Ausgabenlimit</b> fest und nutze einen eigenen Key nur für die LernApp.</li>
- <li>Der Key bleibt <b>nur in diesem Browser</b> gespeichert und wird nur an api.anthropic.com geschickt – nie ins Repo. Auf fremden oder geteilten Rechnern bitte nicht eintragen.</li></ul>
- <p>Status: <b id="kst">${k?"Key gespeichert (…"+e(k.slice(-4))+")":"kein Key gespeichert"}</b></p>
+ <li>Der Key bleibt <b>nur in diesem Browser</b> gespeichert und wird nur an api.anthropic.com geschickt – nie ins Repo. Auf fremden oder geteilten Rechnern bitte nicht eintragen.</li></ul>`,`<p>In the artifact version on claude.ai, Claude grades your free-text answers automatically. ${inClaude?"<b>You are there right now – nothing to do here.</b>":"Here (GitHub Pages or local) that only works with your <b>own API key</b> from Anthropic."}</p>
+ <ul><li>You get the key in the <b>Anthropic Console</b> (console.anthropic.com → API Keys). The API is billed <b>separately from the Claude subscription</b>. One grading costs roughly less than a cent.</li>
+ <li>Best set a <b>spending limit</b> there and use a separate key just for the LernApp.</li>
+ <li>The key is stored <b>only in this browser</b> and is only sent to api.anthropic.com – never to the repo. Please don't enter it on shared or other people's computers.</li></ul>`)+`
+ <p>Status: <b id="kst">${k?T("Key gespeichert","Key saved")+" (…"+e(k.slice(-4))+")":T("kein Key gespeichert","no key saved")}</b></p>
  <input id="kin" type="password" autocomplete="off" placeholder="sk-ant-…" style="width:100%;font:15px ui-monospace,Menlo,monospace;padding:8px;border-radius:8px;border:2px solid #3a4a7a;background:#fff;color:#1b1c1f">
- <div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mbtn btn" id="ksave">Speichern & testen</button>${k?`<button class="mbtn btn" id="kdel">Key entfernen</button>`:""}${done?`<button class="mbtn btn" id="kok">Fertig</button>`:""}</div><p id="kmsg"></p>`;
+ <div class="acts" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mbtn btn" id="ksave">${T("Speichern & testen","Save & test")}</button>${k?`<button class="mbtn btn" id="kdel">${T("Key entfernen","Remove key")}</button>`:""}${done?`<button class="mbtn btn" id="kok">${T("Fertig","Done")}</button>`:""}</div><p id="kmsg"></p>`;
  const msg=t=>el.querySelector("#kmsg").innerHTML=t;
- el.querySelector("#ksave").onclick=async()=>{const v=el.querySelector("#kin").value.trim()||k;if(!v)return msg("Bitte einen Key eintragen.");
-  msg("Teste …");try{await apiAsk('Antworte nur mit diesem JSON: {"ok":true}',v);try{localStorage.setItem(KEYK,v);}catch(x){}msg("✓ Funktioniert! Freitext-Antworten bewertet ab jetzt Claude. (Eine bereits offene Frage noch nicht.)");
-   el.querySelector("#kst").textContent="Key gespeichert (…"+v.slice(-4)+")";if(window.onKeyChange)onKeyChange();}
-  catch(x){msg("✗ Test fehlgeschlagen: "+e(x.code||x.message)+(x.message&&x.code!==x.message?" – "+e(x.message):"")+". Der Key wurde nicht gespeichert.");}};
+ el.querySelector("#ksave").onclick=async()=>{const v=el.querySelector("#kin").value.trim()||k;if(!v)return msg(T("Bitte einen Key eintragen.","Please enter a key."));
+  msg(T("Teste …","Testing …"));try{await apiAsk('Antworte nur mit diesem JSON: {"ok":true}',v);try{localStorage.setItem(KEYK,v);}catch(x){}msg(T("✓ Funktioniert! Freitext-Antworten bewertet ab jetzt Claude. (Eine bereits offene Frage noch nicht.)","✓ Works! Claude now grades your free-text answers. (Not a question that is already open.)"));
+   el.querySelector("#kst").textContent=T("Key gespeichert","Key saved")+" (…"+v.slice(-4)+")";if(window.onKeyChange)onKeyChange();}
+  catch(x){msg(T("✗ Test fehlgeschlagen: ","✗ Test failed: ")+e(x.code||x.message)+(x.message&&x.code!==x.message?" – "+e(x.message):"")+T(". Der Key wurde nicht gespeichert.",". The key was not saved."));}};
  if(el.querySelector("#kdel"))el.querySelector("#kdel").onclick=()=>{try{localStorage.removeItem(KEYK);}catch(x){}if(window.onKeyChange)onKeyChange();keyPanel(el,done);};
  if(el.querySelector("#kok"))el.querySelector("#kok").onclick=done;}

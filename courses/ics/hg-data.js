@@ -2,8 +2,8 @@
 // Original creatures and names. Only the game principle follows the pocket-monster classics.
 const HG={};
 HG.TYPES={
- dat:{n:"Daten",c:"#a8a29a"},bin:{n:"Binär",c:"#3d8fd6"},alg:{n:"Algorithmus",c:"#f08a3c"},log:{n:"Logik",c:"#5b6ee0"},
- hw:{n:"Hardware",c:"#e04a3f"},net:{n:"Netzwerk",c:"#33c1d1"},cod:{n:"Software",c:"#2fae94"},eth:{n:"Ethik",c:"#ef7fb1"},mal:{n:"Malware",c:"#4a4a58"}};
+ dat:{n:"Data",c:"#a8a29a"},bin:{n:"Binary",c:"#3d8fd6"},alg:{n:"Algorithm",c:"#f08a3c"},log:{n:"Logic",c:"#5b6ee0"},
+ hw:{n:"Hardware",c:"#e04a3f"},net:{n:"Network",c:"#33c1d1"},cod:{n:"Software",c:"#2fae94"},eth:{n:"Ethics",c:"#ef7fb1"},mal:{n:"Malware",c:"#4a4a58"}};
 // Type chart: attacker → defender. Every rule has a reason from the course.
 HG.EFF=[
  ["bin","dat",2,"All data is ultimately encoded in binary."],
@@ -34,16 +34,16 @@ HG.eff=(a,d)=>{let m=1,why=[];d.forEach(t=>{const r=HG.EFF.find(e=>e[0]===a&&e[1
 
 // Moves. p = power, e = effect (conf/poison/sleep = status chance, heal = share, shield, raise/lower = stat ±1)
 HG.MOVES={
- rempler:{n:"Rempler",t:"dat",p:35},
- rohdaten:{n:"Rohdatenwurf",t:"dat",p:45},datenflut:{n:"Datenflut",t:"dat",p:60,e:{conf:.2}},bigdata:{n:"Big Data",t:"dat",p:90},sammeln:{n:"Data Mining",t:"dat",p:0,e:{raise:"atk"}},
- bitflip:{n:"Bit-Flip",t:"bin",p:45},hexhieb:{n:"Hex-Hieb",t:"bin",p:65},zweierk:{n:"Zweierkomplement",t:"bin",p:90},paritaet:{n:"Paritätsschild",t:"bin",p:0,e:{shield:1}},
- bubblesort:{n:"Bubble Sort",t:"alg",p:45},binsuche:{n:"Binärsuche",t:"alg",p:65},quicksort:{n:"Quicksort",t:"alg",p:90},rekursion:{n:"Rekursion",t:"alg",p:0,e:{raise:"atk"}},
- undgatter:{n:"UND-Gatter",t:"log",p:45},xorstrahl:{n:"XOR-Strahl",t:"log",p:65,e:{conf:.15}},wahrheit:{n:"Wahrheitstafel",t:"log",p:90},negation:{n:"Negation",t:"log",p:0,e:{lower:"def"}},
- taktschlag:{n:"Taktschlag",t:"hw",p:45},cachehieb:{n:"Cache-Hieb",t:"hw",p:65},petaflops:{n:"PetaFLOPS",t:"hw",p:95},kuehlung:{n:"Wasserkühlung",t:"hw",p:0,e:{heal:.35}},
- ping:{n:"Ping",t:"net",p:45},paketflut:{n:"Paketflut",t:"net",p:65},glasfaser:{n:"Glasfaserstrahl",t:"net",p:90},handshake:{n:"TCP-Handshake",t:"net",p:0,e:{raise:"def"}},
- kompilieren:{n:"Kompilieren",t:"cod",p:45},treiberstoss:{n:"Treiberstoß",t:"cod",p:65},kernelpanik:{n:"Kernel Panic",t:"cod",p:90,e:{conf:.2}},patch:{n:"Patch",t:"cod",p:0,e:{heal:.4,cure:1}},
- acmkodex:{n:"ACM-Kodex",t:"eth",p:45},datenschutz:{n:"Datenschutz",t:"eth",p:65,e:{lower:"atk"}},fairness:{n:"Fairnessprinzip",t:"eth",p:90},gewissen:{n:"Gutes Gewissen",t:"eth",p:0,e:{heal:.3,cure:1}},
- wurm:{n:"Wurm",t:"mal",p:45,e:{poison:.3}},trojaner:{n:"Trojaner",t:"mal",p:65},ddos:{n:"DDoS",t:"mal",p:90},ransomware:{n:"Ransomware",t:"mal",p:0,e:{sleep:.7}}};
+ rempler:{n:"Tackle",t:"dat",p:35},
+ rohdaten:{n:"Raw Data Toss",t:"dat",p:45},datenflut:{n:"Data Flood",t:"dat",p:60,e:{conf:.2}},bigdata:{n:"Big Data",t:"dat",p:90},sammeln:{n:"Data Mining",t:"dat",p:0,e:{raise:"atk"}},
+ bitflip:{n:"Bit Flip",t:"bin",p:45},hexhieb:{n:"Hex Strike",t:"bin",p:65},zweierk:{n:"Two\'s Complement",t:"bin",p:90},paritaet:{n:"Parity Shield",t:"bin",p:0,e:{shield:1}},
+ bubblesort:{n:"Bubble Sort",t:"alg",p:45},binsuche:{n:"Binary Search",t:"alg",p:65},quicksort:{n:"Quicksort",t:"alg",p:90},rekursion:{n:"Recursion",t:"alg",p:0,e:{raise:"atk"}},
+ undgatter:{n:"AND Gate",t:"log",p:45},xorstrahl:{n:"XOR Beam",t:"log",p:65,e:{conf:.15}},wahrheit:{n:"Truth Table",t:"log",p:90},negation:{n:"Negation",t:"log",p:0,e:{lower:"def"}},
+ taktschlag:{n:"Clock Strike",t:"hw",p:45},cachehieb:{n:"Cache Slash",t:"hw",p:65},petaflops:{n:"PetaFLOPS",t:"hw",p:95},kuehlung:{n:"Water Cooling",t:"hw",p:0,e:{heal:.35}},
+ ping:{n:"Ping",t:"net",p:45},paketflut:{n:"Packet Flood",t:"net",p:65},glasfaser:{n:"Fibre Beam",t:"net",p:90},handshake:{n:"TCP-Handshake",t:"net",p:0,e:{raise:"def"}},
+ kompilieren:{n:"Compile",t:"cod",p:45},treiberstoss:{n:"Driver Rush",t:"cod",p:65},kernelpanik:{n:"Kernel Panic",t:"cod",p:90,e:{conf:.2}},patch:{n:"Patch",t:"cod",p:0,e:{heal:.4,cure:1}},
+ acmkodex:{n:"ACM Code",t:"eth",p:45},datenschutz:{n:"Privacy",t:"eth",p:65,e:{lower:"atk"}},fairness:{n:"Fairness Rule",t:"eth",p:90},gewissen:{n:"Clear Conscience",t:"eth",p:0,e:{heal:.3,cure:1}},
+ wurm:{n:"Worm",t:"mal",p:45,e:{poison:.3}},trojaner:{n:"Trojan",t:"mal",p:65},ddos:{n:"DDoS",t:"mal",p:90},ransomware:{n:"Ransomware",t:"mal",p:0,e:{sleep:.7}}};
 HG.TM={dat:["rohdaten","datenflut","bigdata","sammeln"],bin:["bitflip","hexhieb","zweierk","paritaet"],alg:["bubblesort","binsuche","quicksort","rekursion"],
  log:["undgatter","xorstrahl","wahrheit","negation"],hw:["taktschlag","cachehieb","petaflops","kuehlung"],net:["ping","paketflut","glasfaser","handshake"],
  cod:["kompilieren","treiberstoss","kernelpanik","patch"],eth:["acmkodex","datenschutz","fairness","gewissen"],mal:["wurm","trojaner","ddos","ransomware"]};
@@ -137,13 +137,13 @@ HG.LEGENDS=["paritor","checksumo","crcerus"];HG.REVIEW="wiederholem";HG.BLITZMON
 
 // Items
 HG.ITEMS={
- trank:{n:"Trank",d:"Heilt 30 KP.",p:60,heal:30},supertrank:{n:"Supertrank",d:"Heilt 80 KP.",p:180,heal:80},hypertrank:{n:"Hypertrank",d:"Heilt alle KP.",p:400,heal:999},
- beleber:{n:"Beleber",d:"Belebt ein besiegtes Monster mit halben KP.",p:500,revive:.5},
- gegengift:{n:"Antivirus",d:"Heilt Vergiftung.",p:40,cure:"poison"},klartee:{n:"Neustart",d:"Heilt Verwirrung und Müdigkeit.",p:50,cure:"all"},
- lernball:{n:"Lernball",d:"Fängt wilde Monster. Pro Wackler eine Frage.",p:50,ball:0},superball:{n:"Superball",d:"Ein Wackler weniger.",p:150,ball:1},hyperball:{n:"Hyperball",d:"Zwei Wackler weniger.",p:300,ball:2},
- fluchtseil:{n:"Fluchtseil",d:"Bringt dich aus Höhlen und Gebäuden zum letzten Lernzentrum.",p:120,rope:1},
- sonderbonbon:{n:"Sonderbonbon",d:"Ein Monster steigt um 1 Level.",p:0,candy:1}};
+ trank:{n:"Potion",d:"Restores 30 HP.",p:60,heal:30},supertrank:{n:"Super Potion",d:"Restores 80 HP.",p:180,heal:80},hypertrank:{n:"Hyper Potion",d:"Restores all HP.",p:400,heal:999},
+ beleber:{n:"Revive",d:"Revives a fainted monster with half its HP.",p:500,revive:.5},
+ gegengift:{n:"Antivirus",d:"Cures poison.",p:40,cure:"poison"},klartee:{n:"Reboot",d:"Cures confusion and sleep.",p:50,cure:"all"},
+ lernball:{n:"Study Ball",d:"Catches wild monsters. One question per shake.",p:50,ball:0},superball:{n:"Superball",d:"One shake fewer.",p:150,ball:1},hyperball:{n:"Hyperball",d:"Two shakes fewer.",p:300,ball:2},
+ fluchtseil:{n:"Escape Rope",d:"Takes you out of caves and buildings back to the last Study centre.",p:120,rope:1},
+ sonderbonbon:{n:"Rare Candy",d:"Raises a monster by 1 level.",p:0,candy:1}};
 HG.SHOPS=[[0,["trank","lernball","gegengift"]],[2,["superball","klartee","fluchtseil"]],[4,["supertrank","beleber"]],[6,["hyperball","hypertrank"]]];
 HG.expFor=lv=>Math.floor(.8*lv*lv*lv);
 HG.stats=(sp,lv)=>{const b=HG.SP[sp].b;return {hp:Math.floor(2*b[0]*lv/100)+lv+10,atk:Math.floor(2*b[1]*lv/100)+5,def:Math.floor(2*b[2]*lv/100)+5,spd:Math.floor(2*b[3]*lv/100)+5};};
-HG.TXT={roamer:"Der Fehlerwächter",roamers:"Fehlerwächter"};
+HG.TXT={roamer:"The Error Guardian",roamers:"Error Guardians"};

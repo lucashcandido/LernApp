@@ -56,7 +56,7 @@ function town(id,o){
  if(o.deco)o.deco(G);
  const m=_map(id,{G,name:o.name,ch:o.ch,music:"rpg",buildings:B,signs:{"1,8":o.sign||o.name},moor:o.moor});
  B.forEach((b,i)=>{const rid=id+"-"+b.kind+(b.kind==="house"?i:"");b.to=rid;
-  if(!HG.MAPS[rid]){const r=_room(rid,b.kind,{name:o.name+(b.kind==="center"?" · Lernzentrum":b.kind==="markt"?" · Lernmarkt":b.kind==="hoersaal"?" · Hörsaal":b.kind==="arena"?" · Arena":b.kind==="werkstatt"?" · Code-Werkstatt":""),ch:o.ch});
+  if(!HG.MAPS[rid]){const r=_room(rid,b.kind,{name:o.name+(b.kind==="center"?$t(" · Lernzentrum"):b.kind==="markt"?$t(" · Lernmarkt"):b.kind==="hoersaal"?$t(" · Hörsaal"):b.kind==="arena"?$t(" · Arena"):b.kind==="werkstatt"?" · Code-Werkstatt":""),ch:o.ch});
    r.exitTo={map:id,x:b.dx,y:b.y+b.h};_furnish(r,b.kind,o,i);}});
  if(o.west)m.edges.w={to:o.west};if(o.east)m.edges.e={to:o.east};
  return m;
@@ -65,21 +65,21 @@ function town(id,o){
 function _furnish(r,kind,o,i){
  const ch=o.ch;
  if(kind==="center"){r.npcs.push({id:"nurse",x:6,y:1,look:"nurse",dir:"d",act:"heal"});r.npcs.push({id:"blitz",x:2,y:5,look:"lass",dir:"r",act:"blitz",name:"Blitz-Trainerin"});
-  r.npcs.push({id:"tip",x:10,y:5,look:"youngster",dir:"l",say:o.tips&&o.tips[0]||"Im Lernzentrum werden deine Monster kostenlos geheilt. Am Computer rechts kommst du an deine Box."});r.pc=[11,2];}
- if(kind==="markt"){r.npcs.push({id:"clerk",x:0,y:4,look:"clerk",dir:"r",act:"shop"});r.npcs.push({id:"kunde",x:6,y:5,look:"mom",dir:"u",say:o.tips&&o.tips[1]||"Lernbälle sind das Wichtigste! Jeder Wackler ist eine Frage – wer den Stoff kann, fängt alles."});}
- if(kind==="hoersaal"){r.npcs.push({id:"tutor",x:5,y:2,look:"scientist",dir:"d",act:"tutor",name:"Tutorin"});
-  r.npcs.push({id:"st1",x:2,y:5,look:"nerd",dir:"u",say:o.tips&&o.tips[2]||"Ich lese jede Lektion zweimal. Beim zweiten Mal fallen mir die Beispiele erst richtig auf."});
-  r.npcs.push({id:"st2",x:8,y:7,look:"kid",dir:"u",say:"Pssst! Wenn du eine Frage falsch hast, schau dir direkt die Lektion nochmal an. Der Knopf erscheint nach jedem Fehler."});}
+  r.npcs.push({id:"tip",x:10,y:5,look:"youngster",dir:"l",say:o.tips&&o.tips[0]||$t("Im Lernzentrum werden deine Monster kostenlos geheilt. Am Computer rechts kommst du an deine Box.")});r.pc=[11,2];}
+ if(kind==="markt"){r.npcs.push({id:"clerk",x:0,y:4,look:"clerk",dir:"r",act:"shop"});r.npcs.push({id:"kunde",x:6,y:5,look:"mom",dir:"u",say:o.tips&&o.tips[1]||$t("Lernbälle sind das Wichtigste! Jeder Wackler ist eine Frage – wer den Stoff kann, fängt alles.")});}
+ if(kind==="hoersaal"){r.npcs.push({id:"tutor",x:5,y:2,look:"scientist",dir:"d",act:"tutor",name:$t("Tutorin")});
+  r.npcs.push({id:"st1",x:2,y:5,look:"nerd",dir:"u",say:o.tips&&o.tips[2]||$t("Ich lese jede Lektion zweimal. Beim zweiten Mal fallen mir die Beispiele erst richtig auf.")});
+  r.npcs.push({id:"st2",x:8,y:7,look:"kid",dir:"u",say:$t("Pssst! Wenn du eine Frage falsch hast, schau dir direkt die Lektion nochmal an. Der Knopf erscheint nach jedem Fehler.")});}
  if(kind==="werkstatt"){r.npcs.push({id:"cmentor",x:4,y:2,look:"coder",dir:"d",act:"codementor",name:"Code-Mentor"});r.npcs.push({id:"cdojo",x:7,y:4,look:"nerd",dir:"l",act:"codedojo",name:"Programmierer"});r.pcs=[[1,1],[2,1],[7,1],[8,1]];r.pcAct="werkstatt";}
  if(kind==="arena"){const L=HG.GYM[ch];
   r.npcs.push({id:"leader",x:6,y:2,look:L.look,dir:"d",act:"gym",name:CH[ch].leader,if:L.need});
   if(L.need)r.npcs.push({id:"note",x:6,y:3,look:"kid",dir:"d",unless:L.need,say:L.away});
-  r.npcs.push({id:"guide",x:8,y:13,look:"youngster",dir:"l",say:`Hey, Herausforderer! Hier in der Arena von ${CH[ch].leader} geht es um <b>${CH[ch].t}</b>. Besiege die Arena-Trainer, dann gehen die Sperren auf. Die Leitung selbst verlangt <b>8 Treffer bei höchstens 1 Fehler</b> – und lässt nur rein, wer alle Fragen des Kapitels gemeistert hat.`});
+  r.npcs.push({id:"guide",x:8,y:13,look:"youngster",dir:"l",say:$t`Hey, Herausforderer! Hier in der Arena von ${CH[ch].leader} geht es um <b>${CH[ch].t}</b>. Besiege die Arena-Trainer, dann gehen die Sperren auf. Die Leitung selbst verlangt <b>8 Treffer bei höchstens 1 Fehler</b> – und lässt nur rein, wer alle Fragen des Kapitels gemeistert hat.`});
   r.npcs.push(Object.assign({id:"ga",x:2,y:11,dir:"r",sight:4},{tr:_tr(r.id+"-a","Arena-Trainer",L.ta[0],L.ta[1],L.ta[2],{ch})}));
   r.npcs.push(Object.assign({id:"gb",x:10,y:7,dir:"l",sight:4},{tr:_tr(r.id+"-b","Arena-Trainerin",L.tb[0],L.tb[1],L.tb[2],{ch})}));
-  r.gates.push({t:_r(13,0).map((_,x)=>[x,10]),flag:"tr:"+r.id+"-a",msg:"Eine Lichtsperre. Besiege den Arena-Trainer, um sie zu öffnen."});
-  r.gates.push({t:_r(13,0).map((_,x)=>[x,6]),flag:"tr:"+r.id+"-b",msg:"Eine Lichtsperre. Besiege die Arena-Trainerin, um sie zu öffnen."});}
- if(kind==="house"){const d=(o.houses||[])[i%Math.max(1,(o.houses||[]).length)]||["elder","Ich habe einmal ein Polynom vom Grad 9 durch 10 Punkte gelegt. Es war perfekt – bis der elfte Punkt kam."];
+  r.gates.push({t:_r(13,0).map((_,x)=>[x,10]),flag:"tr:"+r.id+"-a",msg:$t("Eine Lichtsperre. Besiege den Arena-Trainer, um sie zu öffnen.")});
+  r.gates.push({t:_r(13,0).map((_,x)=>[x,6]),flag:"tr:"+r.id+"-b",msg:$t("Eine Lichtsperre. Besiege die Arena-Trainerin, um sie zu öffnen.")});}
+ if(kind==="house"){const d=(o.houses||[])[i%Math.max(1,(o.houses||[]).length)]||["elder",(HG.FLAV&&HG.FLAV.house)||"Ich habe einmal ein Polynom vom Grad 9 durch 10 Punkte gelegt. Es war perfekt – bis der elfte Punkt kam."];
   const nb={id:"bew",x:3,y:3,look:d[0],dir:"d",say:d[1]};if(typeof d[2]==="string")nb.act=d[2];else if(d[2])nb.give=d[2];r.npcs.push(nb);}
 }
 
@@ -109,7 +109,7 @@ function route(id,o){
  const m=_map(id,Object.assign({G,ch:o.ch,enc:o.enc,rate:o.rate||.12,music:"rpg"},o.map||{}));
  m.name=o.name;m.signs["2,7"]=o.sign;m.edges.w={to:o.west};m.edges.e={to:o.east};m.isRoute=true;
  // Mentorin am Eingang
- m.npcs.push({id:"mentor",x:3,y:7,look:"scientist",dir:"d",act:"tutor",name:"Mentorin"});
+ m.npcs.push({id:"mentor",x:3,y:7,look:"scientist",dir:"d",act:"tutor",name:$t("Mentorin")});
  // Trainer entlang des Wegs
  const xs=(o.trainers||[]).map((t,i)=>Math.floor(W*(.2+.65*i/Math.max(1,(o.trainers.length-1)||1))));
  (o.trainers||[]).forEach((t,i)=>{let x=Math.min(W-4,Math.max(6,xs[i]));const col=path.filter(p=>p[0]===x).map(p=>p[1]);const top_=Math.min(...col),bot=Math.max(...col);
@@ -140,6 +140,6 @@ function addExtra(tid,b){const m=HG.MAPS[tid],G=m.rows.map(r=>r.split(""));const
  if(old){_rect(G,old.x,old.y,old.x+old.w-1,old.y+old.h-1,".");m.buildings.splice(m.buildings.indexOf(old),1);}
  _rect(G,b.x,b.y,b.x+b.w-1,b.y+b.h-1,"B");_put(G,b.dx,b.y+b.h-1,"D");for(let y=b.y+b.h;y<9;y++)_put(G,b.dx,y,"=");m.buildings.push(b);m.rows=G.map(r=>r.join(""));}
 // Wachen an den Stadtausgängen: nur mit dem Orden der Stadt weiter
-function townGuards(ids){ids.forEach((id,i)=>{const ch=i+1;const txt=(HG.TXT&&HG.TXT.guard)?HG.TXT.guard(ch):`Wache: „Weiter geht es erst mit dem Orden dieser Stadt. Die Arena von ${CH[ch].leader} prüft <b>${CH[ch].t}</b>.“`;
- HG.MAPS[id].npcs.push({id:"wache",x:28,y:9,look:{hair:"#3a2a22",top:"#2b2f4a",bottom:"#2b2f4a",hat:"#2b2f4a",hatMark:"#f2c230"},dir:"l",unless:"badge"+ch,name:"Wache",say:txt});
+function townGuards(ids){ids.forEach((id,i)=>{const ch=i+1;const txt=(HG.TXT&&HG.TXT.guard)?HG.TXT.guard(ch):$t`Wache: „Weiter geht es erst mit dem Orden dieser Stadt. Die Arena von ${CH[ch].leader} prüft <b>${CH[ch].t}</b>.“`;
+ HG.MAPS[id].npcs.push({id:"wache",x:28,y:9,look:{hair:"#3a2a22",top:"#2b2f4a",bottom:"#2b2f4a",hat:"#2b2f4a",hatMark:"#f2c230"},dir:"l",unless:"badge"+ch,name:$t("Wache"),say:txt});
  HG.MAPS[id].gates.push({t:[[28,10]],flag:"badge"+ch,msg:txt});});}

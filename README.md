@@ -6,7 +6,7 @@ Lernspiele für meine Kurse, jedes nach dem Spielprinzip eines anderen Konsolen-
 |---|---|---|---|---|---|
 | Einführung in Maschinelles Lernen (EMLmon) | Monster-RPG | `courses/eml` | 11 + Code-Werkstatt (Übung 2–7) | 35 | 197 |
 | Informationsmanagement (INFOmon) | Monster-RPG | `courses/im` | 8 Kapitel (Fragenkatalog WiSe 25/26) | 24 | 187 |
-| Introduction to Computer Science (CSmon) | Monster-RPG | `courses/ics` | 8 Units (Inhalte auf Englisch) | 37 | 297 |
+| Introduction to Computer Science (CSmon) | Monster-RPG | `courses/ics` | 8 Units (komplett auf Englisch) | 37 | 297 |
 | Grundlagen von Datenbanken (DBmon) | Dungeon-Abenteuer | `courses/gdb` | 10 | 41 | 222 |
 | Stochastik 2 (Stochmon) | Jump'n'Run | `courses/sto2` | 4 | 14 | 70 |
 | Einführung in die BWL (BWLmon) | Kart-Rennen | `courses/ebwl` | 2 (weitere folgen mit neuen Folien) | 14 | 89 |
@@ -39,7 +39,7 @@ Der EML-Kurs ist ein großes Monster-RPG im Stil der Taschenmonster-Klassiker de
 - **Code-Lektionen:** In jeder Code-Werkstatt bringt ein Code-Mentor die Werkzeuge der Programmierübung bei, also Python, numpy und scikit-learn. Dazu gibt es Code-Fragen: Ausgabe vorhersagen, Lücken füllen und Code-Puzzles (Zeilen in die richtige Reihenfolge bringen). Die bewerteten Übungsfunktionen werden dort nicht gelöst. Code-Fragen zählen nicht zur Kapitel-Meisterung und nicht zur Klausur.
 
 ## ICS: Monster-Abenteuer (Englisch)
-Introduction to Computer Science (IU, DLBCSICS01) nutzt dieselbe Monster-RPG-Engine wie EML. Lektionen und Fragen sind wie die Klausur auf Englisch, Menüs und Story bleiben deutsch.
+Introduction to Computer Science (IU, DLBCSICS01) nutzt dieselbe Monster-RPG-Engine wie EML. Das ganze Spiel ist auf Englisch (Lektionen, Fragen, Menüs, Story); die Heldin heißt Martina. Die Übersetzung der gemeinsamen Engine-Texte steht in `engine/i18n.js` und greift, wenn ein Kurs `lang:"en"` setzt.
 - **Welt:** Bitburg, 8 Städte (Datahaven, Hexton, Algoria, Booleville, Neumann City, Packetport, Kernelton, Ethica), 8 Routen, Siegesstraße, Klausurplateau und Turing-Gipfel.
 - **Story:** Rivale Rico, Team Malware mit Dr. Malcode (Speicherschacht, Serverfarm, Software-Fabrik, Nordwald), drei umherziehende Fehlerwächter (Parität, Prüfsumme, CRC) und zwei Legendäre.
 - **Typen:** Daten, Binär, Algorithmus, Logik, Hardware, Netzwerk, Software, Ethik und Malware. Jede Stärke ist aus dem Stoff begründet.

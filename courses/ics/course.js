@@ -1,11 +1,11 @@
 // Kurs-Metadaten: Introduction to Computer Science (IU, DLBCSICS01)
-const COURSE={id:"ics",title:"Introduction to Computer Science",brand:"CSmon",legacyKey:null,
- shell:"#2f8f5b",shell2:"#1b5c39",town:"Bitburg",prof:"Professorin Ada Byte",hero:"Lucas",
- townSign:"Bitburg – hier ist alles entweder 0 oder 1.",
- water:"Das Wasser glitzert. Jede Welle wird in winzige Zeitscheiben zerlegt – Sampling.",
+const COURSE={id:"ics",lang:"en",title:"Introduction to Computer Science",brand:"CSmon",legacyKey:null,
+ shell:"#2f8f5b",shell2:"#1b5c39",town:"Bitburg",prof:"Professor Ada Byte",hero:"Martina",heroLook:{hair:"#7a4a26",hairStyle:1,hat:null,hatMark:null,top:"#e04a6a",bottom:"#2b2f4a",bag:"#f2c230"},
+ townSign:"Bitburg – where everything is either 0 or 1.",
+ water:"The water sparkles. Every wave is cut into tiny time slices – sampling.",
  prep:{},
- span:"von Bits und Bytes über Algorithmen, Logik, Hardware und Netze bis zu Software und Ethik",
- home:["Zuhause. Auf dem Tisch liegt ein Zettel:","„Introduction to Computer Science (DLBCSICS01): Klausur auf Englisch, Multiple Choice plus offene Fragen. Prüfe dich mit der Klausur-Liga, bis alles sitzt!“"],
+ span:"from bits and bytes through algorithms, logic, hardware and networks to software and ethics",
+ home:["Home. There is a note on the table:","“Introduction to Computer Science (DLBCSICS01): exam in English, multiple choice plus open questions. Test yourself in the Exam League until everything sticks!”"],
  help:"Arrow keys/WASD to walk · Space/Enter = A · Esc = Start menu (team, Dex, bag, Lerngear) · Every action in battle is a question, every question must be answered correctly twice in a row · Catching: one question per shake · Gyms: 8 hits, max. 1 mistake · The League is the exam simulation"};
 const CH=[null,
  {n:1,t:"Basic Concepts of Data Processing",zone:"Datahaven",mon:{name:"Bitling",shape:"blob",col:"#a8a29a",col2:"#f2c230",sym:"01"},leader:"Ada Data"},
