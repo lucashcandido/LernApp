@@ -142,6 +142,7 @@ function tutor(ch){
 function teach(id){openLesson(id,()=>{if(!isL(id))S.learned.push(id);save();hud();
  const l=lesById(id);say($t`${esc(W.tutor)}: „Gut gemacht! Lektion ${id} ist in deinem Lernbuch. ${esc(W.afterLesson)} – ${lesQ(id).length} Fragen, jede zweimal hintereinander richtig. Dann kommt die nächste Lektion.“`);});}
 function atCode(ch){const ex=codeFor(ch),l=lesById(ex.needs);
+ if(isL(ex.needs)&&typeof wkPrefetch==="function")wkPrefetch();
  if(!isL(ex.needs))return say($t`Code-Werkstatt: „Hier programmierst du <b>${esc(ex.title)}</b> aus deinem Kurs. Lerne zuerst <b>Lektion ${l.id}: ${esc(l.title)}</b>, dort steht die Mathe, die du brauchst.“`);
  S.done=S.done||{};
  if(!ex.tasks.some(tDone)&&!(S.code&&S.code[ex.tasks[0]]))return say([$t`Code-Werkstatt: „Willkommen! Hier schreibst du echten Python-Code, genau wie in <b>${esc(ex.nb)}</b>.“`,$t("„Zu jeder Aufgabe gibt es eine Erklärung, drei Tipps und automatische Tests mit den echten Datensätzen aus deiner Übung – aber keine fertige Lösung, denn die Aufgaben zählen zur Zulassung.“")],()=>openWS(ex.id));
@@ -376,7 +377,7 @@ function review(){
 let dexCh=1;
 function modal(title,html){$("modal").querySelector(".panel").classList.remove("wide");WS=null;$("mt").textContent=title;$("mb").innerHTML=html;$("modal").hidden=false;$("mclose").focus();}
 function closeM(){$("modal").hidden=true;$("modal").querySelector(".panel").classList.remove("wide");WS=null;if(LP){const c=LP.onClose;LP=null;c&&c();}}
-$("mclose").onclick=closeM;$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeM();});
+$("mclose").onclick=closeM;let mDown=null;$("modal").addEventListener("pointerdown",e=>{mDown=e.target;});$("modal").addEventListener("click",e=>{if(e.target.id==="modal"&&mDown===e.target)closeM();mDown=null;});
 function openDex(ch){dexCh=ch||dexCh;
  const c=CH[dexCh],[m,n]=mastery(dexCh);
  modal($t("Lernbuch"),$t`<div class="tabs">${CH.slice(1).map(k=>`<button class="tab${k.n===dexCh?" on":""}" data-c="${k.n}">${k.n}</button>`).join("")}</div>
@@ -430,7 +431,7 @@ addEventListener("keydown",e=>{
  if(d&&!B){e.preventDefault();if(!held.includes(d))held.push(d);return;}
  if(d&&B&&$("modal").hidden&&navBtn(d)){e.preventDefault();return;}
  if(e.key===" "||e.key==="Enter"||e.key==="e"||e.key==="E"){if(e.target.tagName==="BUTTON"&&(B||!$("modal").hidden||D))return;e.preventDefault();A();}
- if(e.key==="Escape"||e.key==="x"||e.key==="X")Bk();
+ if(e.key==="Escape"||(e.key==="x"||e.key==="X")&&!(typeof WS!=="undefined"&&WS))Bk();
  if(B&&/^[1-4]$/.test(e.key)){const o=document.querySelectorAll(".opts .btn")[+e.key-1];if(o&&!o.disabled)o.click();}
 });
 // WASD/Pfeile im Kampf: Fokus räumlich zwischen den Knöpfen bewegen (Attacken, Antworten, Menü)

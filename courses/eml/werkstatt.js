@@ -86,33 +86,48 @@ min(d, key=lambda g: d[g][1])   # Schlüssel mit kleinstem 2. Wert</pre><p><code
 };
 
 // ---- Python im Hintergrund (Pyodide in einem Worker) ----
-let WK=null,wkReady=false,wkWait=[],wkBusy=null,wkTimer=null,wkLimit=20000;
+let WK=null,wkReady=false,wkWait=[],wkBusy=null,wkTimer=null,wkLimit=20000,wkMsg="",wkBad=false,wkT0=0,wkTick=null,wkLoadTO=null,wkPhase="";
+// Status merken (auch wenn die Werkstatt gerade zu ist) und mit Sekundenzähler anzeigen, damit nichts „hängt“
+function wkSet(m,bad,phase){wkMsg=m;wkBad=!!bad;wkPhase=phase||"";wkT0=Date.now();wkShow();
+ clearInterval(wkTick);if(wkPhase)wkTick=setInterval(wkShow,1000);}
+function wkShow(){const s=wkPhase?Math.round((Date.now()-wkT0)/1000):0;wsStatus(wkMsg+(wkPhase&&s>=2?` (${s} s)`:""),wkBad);
+ if(wkPhase==="load"&&s>=25&&!wkBad){const e=$("wst");if(e&&!/Internet/.test(e.textContent))e.textContent+=" – das erste Laden kann je nach Internet bis zu einer Minute dauern.";}}
+function wkFail(m){clearTimeout(wkLoadTO);clearTimeout(wkTimer);clearInterval(wkTick);
+ try{WK&&WK.terminate();}catch(e){}WK=null;wkReady=false;wkWait=[];
+ const c=wkBusy;wkBusy=null;wkSet(m,true);
+ c&&c({out:"",err:m,tests:[],plots:[],passed:false,retry:true});}
 function wkStart(){
  if(WK)return;
- const src=`importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
-let py;const have=new Set(["numpy"]);const ready=(async()=>{py=await loadPyodide();await py.loadPackage("numpy");py.runPython(HARNESS);py.globals.get("set_data")(DATA);postMessage({ready:true});})().catch(e=>postMessage({fatal:String(e)}));
+ const src=`try{importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");}catch(e){postMessage({fatal:"Python-Laufzeit (Pyodide) konnte nicht aus dem Internet geladen werden."});throw e;}
+let py;const have=new Set(["numpy"]);const ready=(async()=>{postMessage({stage:"Python"});py=await loadPyodide();postMessage({stage:"numpy"});await py.loadPackage("numpy");py.runPython(HARNESS);py.globals.get("set_data")(DATA);postMessage({ready:true});})().catch(e=>postMessage({fatal:String(e)}));
 onmessage=async e=>{await ready;const req=JSON.parse(e.data);const need=(req.pkgs||[]).filter(p=>!have.has(p));
  if(need.length){postMessage({loading:need});try{await py.loadPackage(need);need.forEach(p=>have.add(p));}catch(err){postMessage({r:JSON.stringify({out:"",err:"Paket konnte nicht geladen werden: "+String(err),tests:[],plots:[],passed:false})});return;}}
  postMessage({started:true});
  try{const r=py.globals.get("harness")(e.data);postMessage({r});}catch(err){postMessage({r:JSON.stringify({out:"",err:String(err),tests:[],plots:[],passed:false})});}};`;
  const pre="const HARNESS="+JSON.stringify(HARNESS)+";const DATA="+JSON.stringify(WSDATA)+";";
- try{WK=new Worker(URL.createObjectURL(new Blob([pre+src],{type:"text/javascript"})));}catch(e){wsStatus("Python konnte nicht gestartet werden: "+e.message,true);return;}
+ try{WK=new Worker(URL.createObjectURL(new Blob([pre+src],{type:"text/javascript"})));}catch(e){wkFail("Python konnte nicht gestartet werden: "+e.message);return;}
+ WK.onerror=e=>{e.preventDefault&&e.preventDefault();if(!wkReady)wkFail("Python konnte nicht geladen werden. Prüfe die Internetverbindung (cdn.jsdelivr.net muss erreichbar sein) und klicke dann auf „Python neu starten“.");};
+ clearTimeout(wkLoadTO);wkLoadTO=setTimeout(()=>{if(!wkReady)wkFail("Python lädt seit über 2 Minuten nicht. Vermutlich ist die Verbindung zu cdn.jsdelivr.net zu langsam oder blockiert. Klicke auf „Python neu starten“ oder lade die Seite neu.");},120000);
  WK.onmessage=e=>{const d=e.data;
-  if(d.ready){wkReady=true;wsStatus("Python bereit");wkWait.splice(0).forEach(f=>f());return;}
-  if(d.fatal){wsStatus("Python konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu. ("+d.fatal.slice(0,120)+")",true);WK=null;return;}
-  if(d.loading){wsStatus("Lade "+d.loading.join(", ")+" (einmalig ca. 20 MB, dauert etwas) …");return;}
-  if(d.started){wsStatus("Python bereit");clearTimeout(wkTimer);wkTimer=setTimeout(wkKill,wkLimit);return;}
-  if(wkBusy){clearTimeout(wkTimer);const cb=wkBusy;wkBusy=null;cb(JSON.parse(d.r));}
+  if(d.stage){wkSet(d.stage==="Python"?"Python wird geladen (einmalig ca. 10 MB) …":"numpy wird geladen …",false,"load");return;}
+  if(d.ready){clearTimeout(wkLoadTO);wkReady=true;wkSet("Python bereit");const w=wkWait.splice(0);w.forEach(f=>f());return;}
+  if(d.fatal){wkFail("Python konnte nicht geladen werden. Prüfe die Internetverbindung und klicke auf „Python neu starten“. ("+d.fatal.slice(0,140)+")");return;}
+  if(d.loading){wkSet("Lade "+d.loading.join(", ")+" (einmalig ca. 20 MB) …",false,"load");return;}
+  if(d.started){wkSet(wkBusyMode==="run"?"Führe aus …":"Teste …",false,"run");clearTimeout(wkTimer);wkTimer=setTimeout(wkKill,wkLimit);return;}
+  if(wkBusy){clearTimeout(wkTimer);wkSet("Python bereit");const cb=wkBusy;wkBusy=null;cb(JSON.parse(d.r));}
  };
- wsStatus("Python wird geladen (einmalig ca. 10 MB, dauert ein paar Sekunden) …");
+ wkSet("Python wird gestartet …",false,"load");
 }
-function wkKill(){if(!WK)return;WK.terminate();WK=null;wkReady=false;const c=wkBusy;wkBusy=null;c&&c({out:"",err:`Abgebrochen: Dein Code lief länger als ${wkLimit/1000} Sekunden. Vermutlich eine Endlosschleife (oder sehr viele Modelle). Python wird neu gestartet.`,tests:[],plots:[],passed:false});}
+let wkBusyMode="test";
+function wkKill(){if(!WK)return;WK.terminate();WK=null;wkReady=false;clearInterval(wkTick);const c=wkBusy;wkBusy=null;wkSet("Python wurde neu gestartet.");c&&c({out:"",err:`Abgebrochen: Dein Code lief länger als ${wkLimit/1000} Sekunden. Vermutlich eine Endlosschleife (oder sehr viele Modelle). Python wird neu gestartet.`,tests:[],plots:[],passed:false});}
 function pyRun(req,cb){
- wkStart();if(!WK)return;
- wkLimit=(req.pkgs&&req.pkgs.length)?120000:20000;
- const go=()=>{wkBusy=cb;WK.postMessage(JSON.stringify(req));};
+ wkStart();if(!WK)return cb({out:"",err:wkMsg||"Python konnte nicht gestartet werden.",tests:[],plots:[],passed:false,retry:true});
+ wkLimit=(req.pkgs&&req.pkgs.length)?120000:20000;wkBusyMode=req.mode;
+ wkBusy=cb;const go=()=>{WK&&WK.postMessage(JSON.stringify(req));};
  wkReady?go():wkWait.push(go);
 }
+// Python schon im Hintergrund vorladen, sobald jemand die Code-Werkstatt-Lektionen öffnet
+function wkPrefetch(){if(!WK&&!wkBad)wkStart();}
 
 // ---- UI ----
 let WS=null;
@@ -132,7 +147,7 @@ function openWS(exId,task){
  <div class="wgrid"><div class="wdesc">${T.teach}<div class="hintbox"><button class="btn" id="whint">Tipp anzeigen (0/3)</button><ol id="whl"></ol></div></div>
  <div class="wcode"><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code-Editor"></textarea>
  <div class="acts"><button class="btn pri" id="wtest">▶ Testen</button><button class="btn" id="wrun">Ausführen</button><button class="btn" id="wreset">Vorlage</button></div>
- <p class="wst" id="wst">${wkReady?"Python bereit":"Python startet beim ersten Klick auf Testen/Ausführen"}</p>
+ <p class="wst" id="wst"></p>
  <div id="wres"></div></div></div>`;
  const ed=$("ed");ed.value=S.code[t]||STUBS[t];
  ed.addEventListener("input",()=>{S.code[t]=ed.value;save();});
@@ -145,7 +160,7 @@ function openWS(exId,task){
  $("whint").onclick=()=>{if(WS.hint<3){$("whl").insertAdjacentHTML("beforeend",`<li>${esc(T.hints[WS.hint])}</li>`);WS.hint++;$("whint").textContent=WS.hint<3?`Nächster Tipp (${WS.hint}/3)`:"Alle Tipps angezeigt";}};
  $("wtest").onclick=()=>runWS("test");$("wrun").onclick=()=>runWS("run");
  $("wreset").onclick=()=>{const b=$("wreset");if(b.dataset.s){ed.value=STUBS[t];S.code[t]=ed.value;save();b.dataset.s="";b.textContent="Vorlage";}else{b.dataset.s=1;b.textContent="Wirklich zurücksetzen?";}};
- if(!WK)wkStart();
+ if(!WK&&!wkBad)wkStart();else wkShow();
 }
 function runWS(mode){
  const {ex,t}=WS,i=ex.tasks.indexOf(t);
@@ -154,6 +169,8 @@ function runWS(mode){
  pyRun({code:$("ed").value,prev,tests:WTESTS[t],mode,forbid:WT[t].forbid||ex.forbid||[],pkgs:ex.pkgs||[]},r=>{
   if(!WS||WS.t!==t)return;$("wtest").disabled=$("wrun").disabled=false;
   let h="";
+  if(r.retry){$("wres").innerHTML=`<div class="feed bad"><strong>Python läuft nicht</strong><p>${esc(r.err)}</p><button class="btn pri" id="wretry">Python neu starten</button></div>`;
+   $("wretry").onclick=()=>{wkBad=false;wkStart();runWS(mode);};return;}
   if(r.err)h+=`<div class="feed bad"><strong>Fehler in deinem Code</strong><pre class="tb">${esc(r.err)}</pre><p class="dim">Lies die letzte Zeile zuerst: Sie sagt, was schiefging. Darüber steht die Zeile in deinem Code.</p></div>`;
   if(r.out)h+=`<p class="lab">Ausgabe</p><pre class="out">${esc(r.out)}</pre>`;
   if(mode==="run"&&!r.err&&!r.out)h+=`<p class="dim">Code läuft ohne Fehler. Gib Werte mit print(...) aus, um sie hier zu sehen, oder klicke auf Testen.</p>`;
