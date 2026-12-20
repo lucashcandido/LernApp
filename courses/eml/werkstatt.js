@@ -98,18 +98,20 @@ function wkFail(m){clearTimeout(wkLoadTO);clearTimeout(wkTimer);clearInterval(wk
  c&&c({out:"",err:m,tests:[],plots:[],passed:false,retry:true});}
 function wkStart(){
  if(WK)return;
- const src=`try{importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");}catch(e){postMessage({fatal:"Python-Laufzeit (Pyodide) konnte nicht aus dem Internet geladen werden."});throw e;}
-let py;const have=new Set(["numpy"]);const ready=(async()=>{postMessage({stage:"Python"});py=await loadPyodide();postMessage({stage:"numpy"});await py.loadPackage("numpy");py.runPython(HARNESS);py.globals.get("set_data")(DATA);postMessage({ready:true});})().catch(e=>postMessage({fatal:String(e)}));
+ const src=`const CDN="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";let base=LOCAL,where="lokal";
+// zuerst die mitgelieferte Kopie (funktioniert auch im claude.ai-Artifact), sonst das CDN
+try{importScripts(LOCAL+"pyodide.js");}catch(e){base=CDN;where="CDN";try{importScripts(CDN+"pyodide.js");}catch(e2){postMessage({fatal:"Python-Laufzeit (Pyodide) konnte weder lokal noch aus dem Internet geladen werden."});throw e2;}}
+let py;const have=new Set(["numpy"]);const ready=(async()=>{postMessage({stage:"Python",where});py=await loadPyodide({indexURL:base,lockFileURL:base+"pyodide-lock.json"});postMessage({stage:"numpy"});await py.loadPackage("numpy");py.runPython(HARNESS);py.globals.get("set_data")(DATA);postMessage({ready:true});})().catch(e=>postMessage({fatal:String(e)}));
 onmessage=async e=>{await ready;const req=JSON.parse(e.data);const need=(req.pkgs||[]).filter(p=>!have.has(p));
  if(need.length){postMessage({loading:need});try{await py.loadPackage(need);need.forEach(p=>have.add(p));}catch(err){postMessage({r:JSON.stringify({out:"",err:"Paket konnte nicht geladen werden: "+String(err),tests:[],plots:[],passed:false})});return;}}
  postMessage({started:true});
  try{const r=py.globals.get("harness")(e.data);postMessage({r});}catch(err){postMessage({r:JSON.stringify({out:"",err:String(err),tests:[],plots:[],passed:false})});}};`;
- const pre="const HARNESS="+JSON.stringify(HARNESS)+";const DATA="+JSON.stringify(WSDATA)+";";
+ const pre="const LOCAL="+JSON.stringify(new URL("vendor/pyodide/",location.href).href)+";const HARNESS="+JSON.stringify(HARNESS)+";const DATA="+JSON.stringify(WSDATA)+";";
  try{WK=new Worker(URL.createObjectURL(new Blob([pre+src],{type:"text/javascript"})));}catch(e){wkFail("Python konnte nicht gestartet werden: "+e.message);return;}
  WK.onerror=e=>{e.preventDefault&&e.preventDefault();if(!wkReady)wkFail("Python konnte nicht geladen werden. Prüfe die Internetverbindung (cdn.jsdelivr.net muss erreichbar sein) und klicke dann auf „Python neu starten“.");};
- clearTimeout(wkLoadTO);wkLoadTO=setTimeout(()=>{if(!wkReady)wkFail("Python lädt seit über 2 Minuten nicht. Vermutlich ist die Verbindung zu cdn.jsdelivr.net zu langsam oder blockiert. Klicke auf „Python neu starten“ oder lade die Seite neu.");},120000);
+ clearTimeout(wkLoadTO);wkLoadTO=setTimeout(()=>{if(!wkReady)wkFail("Python lädt seit über "+(/github\.io$/.test(location.hostname)?"2 Minuten":"einer Minute")+" nicht. Vermutlich ist die Verbindung zu cdn.jsdelivr.net zu langsam oder blockiert. Klicke auf „Python neu starten“ oder lade die Seite neu.");},/github\.io$/.test(location.hostname)?120000:60000);
  WK.onmessage=e=>{const d=e.data;
-  if(d.stage){wkSet(d.stage==="Python"?"Python wird geladen (einmalig ca. 10 MB) …":"numpy wird geladen …",false,"load");return;}
+  if(d.stage){wkSet(d.stage==="Python"?"Python wird geladen (einmalig ca. 12 MB) …":"numpy wird geladen …",false,"load");return;}
   if(d.ready){clearTimeout(wkLoadTO);wkReady=true;wkSet("Python bereit");const w=wkWait.splice(0);w.forEach(f=>f());return;}
   if(d.fatal){wkFail("Python konnte nicht geladen werden. Prüfe die Internetverbindung und klicke auf „Python neu starten“. ("+d.fatal.slice(0,140)+")");return;}
   if(d.loading){wkSet("Lade "+d.loading.join(", ")+" (einmalig ca. 20 MB) …",false,"load");return;}
@@ -169,7 +171,8 @@ function runWS(mode){
  pyRun({code:$("ed").value,prev,tests:WTESTS[t],mode,forbid:WT[t].forbid||ex.forbid||[],pkgs:ex.pkgs||[]},r=>{
   if(!WS||WS.t!==t)return;$("wtest").disabled=$("wrun").disabled=false;
   let h="";
-  if(r.retry){$("wres").innerHTML=`<div class="feed bad"><strong>Python läuft nicht</strong><p>${esc(r.err)}</p><button class="btn pri" id="wretry">Python neu starten</button></div>`;
+  if(r.retry){const gh=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname);
+   $("wres").innerHTML=`<div class="feed bad"><strong>Python läuft nicht</strong><p>${esc(r.err)}</p>${gh?"":`<p>In der Version auf claude.ai kann Python nicht geladen werden: Die Seite darf dort die nötigen Python-Dateien nicht herunterladen. Öffne die Code-Werkstatt deshalb in der GitHub-Pages-Version. Achtung: Dort hast du einen eigenen Spielstand.</p><p><a class="btn" href="https://lucashcandido.github.io/LernApp/#eml" target="_blank" rel="noopener">LernApp auf GitHub Pages öffnen</a></p>`}<button class="btn pri" id="wretry">Python neu starten</button></div>`;
    $("wretry").onclick=()=>{wkBad=false;wkStart();runWS(mode);};return;}
   if(r.err)h+=`<div class="feed bad"><strong>Fehler in deinem Code</strong><pre class="tb">${esc(r.err)}</pre><p class="dim">Lies die letzte Zeile zuerst: Sie sagt, was schiefging. Darüber steht die Zeile in deinem Code.</p></div>`;
   if(r.out)h+=`<p class="lab">Ausgabe</p><pre class="out">${esc(r.out)}</pre>`;
