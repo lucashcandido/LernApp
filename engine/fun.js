@@ -90,14 +90,14 @@ function openBag(){
  <h3 style="margin:14px 0 4px">Tagesaufgabe</h3><div class="row"><div>${esc(d.txt)}${d.done?" ✓":""}</div><div class="bar"><i style="width:${Math.min(100,d.n/d.goal*100)}%"></i></div><div class="num">${Math.min(d.n,d.goal)}/${d.goal}</div></div><p class="dim">Belohnung: 50 🪙. Jeden Tag eine neue.</p>
  <h3 style="margin:14px 0 4px">Laden</h3>${shop}${S.cos.col?`<div class="acts"><button class="btn" id="colReset">Standardfarbe</button></div>`:""}
  <h3 style="margin:14px 0 4px">Erfolge (${S.ach.length}/${ACH.length})</h3><div class="achs">${ACH.map(([id,t,dsc])=>`<div class="ach${S.ach.includes(id)?" on":""}"><b>${S.ach.includes(id)?"🏆":"🔒"} ${esc(t)}</b><span>${esc(dsc)}</span></div>`).join("")}</div>
- <div class="acts"><button class="btn" id="musB">${S.music===false?$t("🎵 Musik ist aus – einschalten"):"🎵 Musik ausschalten"}</button><button class="btn" id="muteB">${S.mute?"🔇 Effekte sind aus – einschalten":"🔊 Effekte ausschalten"}</button></div>`);
+ <div class="acts"><button class="btn" id="muteB">${S.mute?"🔇 Effekte sind aus – einschalten":"🔊 Effekte ausschalten"}</button></div>`);
  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x[0]===b.dataset.buy);const [id,n,,p,col]=it;
   if(col&&S.cos.owned.includes(id)){S.cos.col=col;save();openBag();return;}
   if(S.coins<p){toast($t("Nicht genug Münzen – beantworte noch ein paar Fragen!"));sfx("bad");return;}
   S.coins-=p;sfx("coin");if(id==="potion"){S.hp=100;hud();toast($t("Lebenspunkte voll!"));}else{S.cos.owned.push(id);S.cos.col=col;toast($t`${esc(n)} gekauft!`);}save();openBag();});
  if($("colReset"))$("colReset").onclick=()=>{S.cos.col=null;save();openBag();};
  $("muteB").onclick=()=>{S.mute=!S.mute;save();openBag();};
- $("musB").onclick=()=>{S.music=S.music===false;save();if(S.music)musEnsure();openBag();};
+ if($("musB"))$("musB").onclick=()=>{S.music=S.music===false;save();if(S.music)musEnsure();openBag();};
 }
 // Knopf „Beutel“ ins Gerät einbauen
 (()=>{const m=document.querySelector(".pad .menu");if(m&&!$("bBag")){const b=document.createElement("button");b.className="pill";b.id="bBag";b.textContent=$t("Beutel");b.onclick=openBag;m.insertBefore(b,$("bMenu"));}})();
@@ -145,7 +145,7 @@ const hz=n=>{const m=n.match(/^([A-G][#b]?)(\d)$/);return 440*Math.pow(2,(NOTE[m
 function seq(str){const out=[];let last=null;str.trim().split(/\s+/).forEach(x=>{if(x==="-"){if(last)last.len++;out.push(null);}else if(x==="."){last=null;out.push(null);}else{last={f:hz(x),len:1};out.push(last);}});return out;}
 const PARSED={};Object.entries(TRACKS).forEach(([k,t])=>PARSED[k]={bpm:t.bpm,lead:seq(t.lead),bass:seq(t.bass),drum:t.drum.trim().split(/\s+/)});
 let mus={name:null,step:0,next:0,timer:null,master:null,noise:null};
-function musicOn(){return S.music!==false;}
+function musicOn(){return false;} // Hintergrundmusik ist abgeschaltet (Soundeffekte bleiben)
 function wantedTrack(){if(!musicOn()||document.hidden)return null;if(MODE&&MODE.track)return MODE.track();if(B)return B.kind==="blitz"?"blitz":B.kind==="final"?"final":"battle";return TRACKS[MODE&&MODE.id]?MODE.id:"rpg";}
 function musEnsure(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){return false;}
  if(!mus.master){mus.master=AC.createGain();mus.master.gain.value=.55;mus.master.connect(AC.destination);
